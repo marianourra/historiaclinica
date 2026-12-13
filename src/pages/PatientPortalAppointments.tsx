@@ -224,7 +224,7 @@ export function PatientPortalAppointments() {
               <div className="divide-y divide-line">
                 {historyRows.length === 0 ? (
                   <p className="px-5 py-8 text-sm text-muted">
-                    Todavía no hay turnos atendidos o cancelados.
+                    Todavía no hay turnos atendidos, ausentes o cancelados.
                   </p>
                 ) : (
                   historyRows.map((row) => (

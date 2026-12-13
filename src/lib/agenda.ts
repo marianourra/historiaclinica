@@ -1,4 +1,9 @@
-import type { Appointment, AppointmentType, DoctorSchedule } from "./types";
+import type {
+  Appointment,
+  AppointmentStatus,
+  AppointmentType,
+  DoctorSchedule,
+} from "./types";
 
 export const WEEKDAYS = [
   { value: 1, label: "Lunes" },
@@ -22,11 +27,18 @@ export function weekdayLabel(day: number) {
   return WEEKDAYS.find((item) => item.value === day)?.label ?? `Día ${day}`;
 }
 
+export const APPOINTMENT_STATUSES: {
+  value: AppointmentStatus;
+  label: string;
+}[] = [
+  { value: "scheduled", label: "Confirmado" },
+  { value: "completed", label: "Atendido" },
+  { value: "absent", label: "Ausente" },
+  { value: "cancelled", label: "Cancelado" },
+];
+
 export function appointmentStatusLabel(status: string) {
-  if (status === "scheduled") return "Confirmado";
-  if (status === "cancelled") return "Cancelado";
-  if (status === "completed") return "Atendido";
-  return status;
+  return APPOINTMENT_STATUSES.find((item) => item.value === status)?.label ?? status;
 }
 
 export function appointmentTypeLabel(type: string | null | undefined) {

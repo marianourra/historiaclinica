@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { ScheduleCalendar } from "../components/ScheduleCalendar";
 import { useAuth } from "../context/AuthContext";
 import {
+  APPOINTMENT_STATUSES,
   APPOINTMENT_TYPES,
   appointmentStatusLabel,
   appointmentTypeLabel,
@@ -22,10 +23,225 @@ import {
 import { supabase } from "../lib/supabase";
 import type {
   Appointment,
+  AppointmentStatus,
   AppointmentType,
   DoctorSchedule,
   Patient,
 } from "../lib/types";
+
+function withCurrentSlot(
+  day: string,
+  slots: { startsAt: Date; endsAt: Date; slotMinutes: number }[],
+  editing: Appointment | null,
+) {
+  if (!editing || !day) return slots;
+  const startsAt = new Date(editing.starts_at);
+  const endsAt = new Date(editing.ends_at);
+  if (toLocalDateInput(startsAt) !== day) return slots;
+  if (slots.some((slot) => slot.startsAt.getTime() === startsAt.getTime())) {
+    return slots;
+  }
+  const slotMinutes = Math.max(
+    1,
+    Math.round((endsAt.getTime() - startsAt.getTime()) / 60000),
+  );
+  return [{ startsAt, endsAt, slotMinutes }, ...slots].sort(
+    (a, b) => a.startsAt.getTime() - b.startsAt.getTime(),
+  );
+}
+
+function statusBadgeClass(status: AppointmentStatus) {
+  if (status === "completed") return "bg-teal/15 text-teal-dark";
+  if (status === "absent") return "bg-gold/25 text-[#6d5420]";
+  if (status === "cancelled") return "bg-line text-muted";
+  return "bg-sage text-teal-dark";
+}
+
+function StrokeIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {children}
+    </svg>
+  );
+}
+
+function actionIcon(
+  kind: "edit" | "reschedule" | "done" | "absent" | "cancel" | "restore",
+) {
+  if (kind === "edit") {
+    return (
+      <StrokeIcon>
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </StrokeIcon>
+    );
+  }
+  if (kind === "reschedule") {
+    return (
+      <StrokeIcon>
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+      </StrokeIcon>
+    );
+  }
+  if (kind === "done") {
+    return (
+      <StrokeIcon>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+      </StrokeIcon>
+    );
+  }
+  if (kind === "absent") {
+    return (
+      <StrokeIcon>
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
+        <path d="m16 10 5 5M21 10l-5 5" />
+      </StrokeIcon>
+    );
+  }
+  if (kind === "cancel") {
+    return (
+      <StrokeIcon>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m15 9-6 6M9 9l6 6" />
+      </StrokeIcon>
+    );
+  }
+  return (
+    <StrokeIcon>
+      <path d="M3 12a9 9 0 1 0 2.2-5.8" />
+      <path d="M3 4v5h5" />
+    </StrokeIcon>
+  );
+}
+
+function TurnoAction({
+  label,
+  kind,
+  tone = "default",
+  disabled,
+  onClick,
+}: {
+  label: string;
+  kind: "edit" | "reschedule" | "done" | "absent" | "cancel" | "restore";
+  tone?: "default" | "primary" | "danger";
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  const toneClass =
+    tone === "primary"
+      ? "border-transparent bg-teal text-white hover:bg-teal-dark"
+      : tone === "danger"
+        ? "border-danger/30 bg-white text-danger hover:bg-danger/5"
+        : "border-line bg-white text-ink hover:bg-sage/60";
+  return (
+    <button
+      type="button"
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${toneClass}`}
+    >
+      {actionIcon(kind)}
+      {label}
+    </button>
+  );
+}
+
+function AppointmentActions({
+  row,
+  pending,
+  onEdit,
+  onStatus,
+}: {
+  row: Appointment;
+  pending: boolean;
+  onEdit: () => void;
+  onStatus: (status: AppointmentStatus) => void;
+}) {
+  const scheduled = row.status === "scheduled";
+  const restoreLabel = row.status === "cancelled" ? "Reactivar" : "Confirmar";
+
+  return (
+    <div className="flex flex-wrap items-end justify-end gap-x-4 gap-y-2">
+      <div>
+        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+          {scheduled ? "Resultado" : "Cambiar estado"}
+        </p>
+        <div className="flex flex-wrap justify-end gap-1.5">
+          {row.status !== "completed" && (
+            <TurnoAction
+              label="Atendido"
+              kind="done"
+              tone={scheduled ? "primary" : "default"}
+              disabled={pending}
+              onClick={() => onStatus("completed")}
+            />
+          )}
+          {row.status !== "absent" && (
+            <TurnoAction
+              label="Ausente"
+              kind="absent"
+              disabled={pending}
+              onClick={() => onStatus("absent")}
+            />
+          )}
+          {row.status !== "scheduled" && (
+            <TurnoAction
+              label={restoreLabel}
+              kind="restore"
+              tone="primary"
+              disabled={pending}
+              onClick={() => onStatus("scheduled")}
+            />
+          )}
+          {row.status !== "cancelled" && (
+            <TurnoAction
+              label="Cancelar"
+              kind="cancel"
+              tone="danger"
+              disabled={pending}
+              onClick={() => onStatus("cancelled")}
+            />
+          )}
+        </div>
+      </div>
+      <div>
+        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+          Turno
+        </p>
+        <div className="flex flex-wrap justify-end gap-1.5">
+          {scheduled && (
+            <TurnoAction
+              label="Reprogramar"
+              kind="reschedule"
+              disabled={pending}
+              onClick={onEdit}
+            />
+          )}
+          <TurnoAction
+            label="Editar"
+            kind="edit"
+            disabled={pending}
+            onClick={onEdit}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function errorMessage(err: unknown, fallback: string) {
   if (err instanceof Error && err.message) return err.message;
@@ -54,6 +270,7 @@ export function Agenda() {
   const [suggestionLabel, setSuggestionLabel] = useState<string | null>(null);
   const [appointmentType, setAppointmentType] =
     useState<AppointmentType>("control_salud");
+  const [status, setStatus] = useState<AppointmentStatus>("scheduled");
   const [notes, setNotes] = useState("");
   const [editing, setEditing] = useState<Appointment | null>(null);
 
@@ -133,7 +350,7 @@ export function Agenda() {
   useEffect(() => {
     let active = true;
     async function loadFormAvailability() {
-      if (!user || !showForm || editing || !patientId) {
+      if (!user || !showForm || !patientId) {
         setFormBusy([]);
         setSuggestionLabel(null);
         return;
@@ -153,9 +370,19 @@ export function Agenda() {
         );
         if (busyError) throw busyError;
         if (!active) return;
+        const editingStart =
+          editing?.status === "scheduled"
+            ? new Date(editing.starts_at).getTime()
+            : null;
         const busyRows = (
           (data as { starts_at: string; ends_at: string }[]) ?? []
-        ).map(
+        )
+          .filter(
+            (item) =>
+              editingStart == null ||
+              new Date(item.starts_at).getTime() !== editingStart,
+          )
+          .map(
           (item, index) =>
             ({
               id: `busy-${index}`,
@@ -173,6 +400,10 @@ export function Agenda() {
             }) satisfies Appointment,
         );
         setFormBusy(busyRows);
+        if (editing) {
+          setSuggestionLabel(null);
+          return;
+        }
         const next = findNextAvailableSlot(schedules, busyRows);
         if (next) {
           setFormDay(next.day);
@@ -199,8 +430,12 @@ export function Agenda() {
 
   const slots = useMemo(() => {
     if (!patientId || !formDayStart) return [];
-    return buildAvailableSlots(formDayStart, schedules, formBusy);
-  }, [patientId, formDayStart, schedules, formBusy]);
+    return withCurrentSlot(
+      formDay,
+      buildAvailableSlots(formDayStart, schedules, formBusy),
+      editing,
+    );
+  }, [patientId, formDay, formDayStart, schedules, formBusy, editing]);
 
   function openCreate() {
     setEditing(null);
@@ -210,6 +445,7 @@ export function Agenda() {
     setFormBusy([]);
     setSuggestionLabel(null);
     setAppointmentType("control_salud");
+    setStatus("scheduled");
     setNotes("");
     setShowForm(true);
   }
@@ -218,9 +454,16 @@ export function Agenda() {
     setEditing(row);
     setPatientId(row.patient_id);
     setFormDay(toLocalDateInput(new Date(row.starts_at)));
-    setSlotKey("");
+    setSlotKey(
+      slotKeyOf({
+        startsAt: new Date(row.starts_at),
+        endsAt: new Date(row.ends_at),
+      }),
+    );
     setAppointmentType(row.appointment_type ?? "demanda_espontanea");
+    setStatus(row.status);
     setNotes(row.notes ?? "");
+    setSuggestionLabel(null);
     setShowForm(true);
   }
 
@@ -231,16 +474,27 @@ export function Agenda() {
     setError(null);
     try {
       if (editing) {
+        if (!formDay || !slotKey) {
+          throw new Error("Completá fecha y horario.");
+        }
+        const [starts, ends] = slotKey.split("|");
         const { error: updateError } = await supabase
           .from("appointments")
           .update({
+            starts_at: starts,
+            ends_at: ends,
             appointment_type: appointmentType,
             notes: notes.trim() || null,
-            status: editing.status,
+            status,
           })
           .eq("id", editing.id);
         if (updateError) throw updateError;
-        notifyAppointmentUpdated(editing.id);
+        if (status === "cancelled" && editing.status !== "cancelled") {
+          notifyAppointmentCancelled(editing.id);
+        } else {
+          notifyAppointmentUpdated(editing.id);
+        }
+        setDay(formDay);
       } else {
         if (!patientId || !formDay || !slotKey) {
           throw new Error("Completá paciente, fecha y horario.");
@@ -264,8 +518,9 @@ export function Agenda() {
         if (created?.id) notifyAppointmentCreated(created.id);
         setDay(formDay);
       }
+      const nextDay = formDay || day;
       setShowForm(false);
-      await refresh(editing ? day : formDay);
+      await refresh(nextDay);
     } catch (err) {
       const raw = errorMessage(err, "No se pudo guardar el turno.");
       setError(
@@ -281,18 +536,21 @@ export function Agenda() {
     }
   }
 
-  async function setStatus(row: Appointment, status: Appointment["status"]) {
+  async function updateAppointmentStatus(
+    row: Appointment,
+    nextStatus: Appointment["status"],
+  ) {
     setPending(true);
     setError(null);
     try {
       const { error: updateError } = await supabase
         .from("appointments")
-        .update({ status })
+        .update({ status: nextStatus })
         .eq("id", row.id);
       if (updateError) throw updateError;
-      if (status === "cancelled") {
+      if (nextStatus === "cancelled") {
         notifyAppointmentCancelled(row.id);
-      } else if (status === "scheduled" && row.status === "cancelled") {
+      } else if (nextStatus === "scheduled" && row.status === "cancelled") {
         notifyAppointmentUpdated(row.id);
       }
       await refresh(day);
@@ -348,103 +606,124 @@ export function Agenda() {
           <h2 className="font-display text-2xl">
             {editing ? "Modificar turno" : "Nuevo turno"}
           </h2>
-          {!editing && (
-            <>
-              <label>
-                <span className="field-label">1. Paciente</span>
-                <select
-                  className="field"
-                  value={patientId}
-                  onChange={(e) => {
-                    setPatientId(e.target.value);
-                    setFormDay("");
-                    setSlotKey("");
-                    setSuggestionLabel(null);
-                  }}
-                  required
-                >
-                  <option value="">Seleccionar...</option>
-                  {patients.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {fullName(p.first_name, p.last_name)} · {p.document_number}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div>
-                <span className="field-label">2. Fecha</span>
-                {suggestionLabel && (
-                  <p className="mb-3 rounded-xl bg-sage/60 px-3 py-2 text-sm text-teal-dark">
-                    Próximo disponible sugerido:{" "}
-                    <span className="font-semibold capitalize">{suggestionLabel}</span>
-                  </p>
-                )}
-                <ScheduleCalendar
-                  value={formDay}
-                  schedules={schedules}
-                  disabled={!patientId || slotsLoading}
-                  onChange={(nextDay) => {
-                    setFormDay(nextDay);
-                    const dayDate = parseLocalDateInput(nextDay);
-                    const daySlots = buildAvailableSlots(
-                      dayDate,
-                      schedules,
-                      formBusy,
-                    );
-                    setSlotKey(daySlots[0] ? slotKeyOf(daySlots[0]) : "");
-                  }}
-                />
-                {!patientId && (
-                  <p className="mt-2 text-sm text-muted">
-                    Elegí un paciente para ver los días habilitados.
-                  </p>
-                )}
-              </div>
-              <label>
-                <span className="field-label">3. Horario disponible</span>
-                <select
-                  className="field"
-                  value={slotKey}
-                  onChange={(e) => setSlotKey(e.target.value)}
-                  required
-                  disabled={!patientId || !formDay || slotsLoading}
-                >
-                  <option value="">
-                    {!patientId
-                      ? "Elegí un paciente primero"
-                      : slotsLoading
-                        ? "Cargando horarios..."
-                        : !formDay
-                          ? "Elegí una fecha"
-                          : "Seleccionar..."}
+          {!editing ? (
+            <label>
+              <span className="field-label">1. Paciente</span>
+              <select
+                className="field"
+                value={patientId}
+                onChange={(e) => {
+                  setPatientId(e.target.value);
+                  setFormDay("");
+                  setSlotKey("");
+                  setSuggestionLabel(null);
+                }}
+                required
+              >
+                <option value="">Seleccionar...</option>
+                {patients.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {fullName(p.first_name, p.last_name)} · {p.document_number}
                   </option>
-                  {slots.map((slot) => {
-                    const key = slotKeyOf(slot);
-                    return (
-                      <option key={key} value={key}>
-                        {formatSlotRange(slot.startsAt, slot.endsAt)} (
-                        {slot.slotMinutes} min)
-                      </option>
-                    );
-                  })}
-                </select>
-                {patientId && formDay && !slotsLoading && slots.length === 0 && (
-                  <p className="mt-2 text-sm text-muted">
-                    No hay huecos libres esa fecha. Elegí otro día habilitado.
-                  </p>
-                )}
-              </label>
-            </>
-          )}
-          {editing && (
+                ))}
+              </select>
+            </label>
+          ) : (
             <p className="text-sm text-muted">
-              {formatDateTime(editing.starts_at)} –{" "}
-              {formatDateTime(editing.ends_at)} ·{" "}
               {editing.patient
                 ? fullName(editing.patient.first_name, editing.patient.last_name)
                 : "Paciente"}
+              {editing.patient?.document_number
+                ? ` · Doc. ${editing.patient.document_number}`
+                : ""}
             </p>
           )}
+          <div>
+            <span className="field-label">{editing ? "Fecha" : "2. Fecha"}</span>
+            {suggestionLabel && (
+              <p className="mb-3 rounded-xl bg-sage/60 px-3 py-2 text-sm text-teal-dark">
+                Próximo disponible sugerido:{" "}
+                <span className="font-semibold capitalize">{suggestionLabel}</span>
+              </p>
+            )}
+            {editing && (
+              <p className="mb-3 text-sm text-muted">
+                Cambiá la fecha para reprogramar el turno. El horario actual se
+                mantiene hasta que elijas otro.
+              </p>
+            )}
+            <ScheduleCalendar
+              value={formDay}
+              schedules={schedules}
+              disabled={!patientId || slotsLoading}
+              onChange={(nextDay) => {
+                setFormDay(nextDay);
+                const dayDate = parseLocalDateInput(nextDay);
+                const daySlots = withCurrentSlot(
+                  nextDay,
+                  buildAvailableSlots(dayDate, schedules, formBusy),
+                  editing,
+                );
+                const currentKey = editing
+                  ? slotKeyOf({
+                      startsAt: new Date(editing.starts_at),
+                      endsAt: new Date(editing.ends_at),
+                    })
+                  : "";
+                const keepCurrent = daySlots.some(
+                  (slot) => slotKeyOf(slot) === currentKey,
+                );
+                setSlotKey(
+                  keepCurrent
+                    ? currentKey
+                    : daySlots[0]
+                      ? slotKeyOf(daySlots[0])
+                      : "",
+                );
+              }}
+            />
+            {!patientId && (
+              <p className="mt-2 text-sm text-muted">
+                Elegí un paciente para ver los días habilitados.
+              </p>
+            )}
+          </div>
+          <label>
+            <span className="field-label">
+              {editing ? "Horario" : "3. Horario disponible"}
+            </span>
+            <select
+              className="field"
+              value={slotKey}
+              onChange={(e) => setSlotKey(e.target.value)}
+              required
+              disabled={!patientId || !formDay || slotsLoading}
+            >
+              <option value="">
+                {!patientId
+                  ? "Elegí un paciente primero"
+                  : slotsLoading
+                    ? "Cargando horarios..."
+                    : !formDay
+                      ? "Elegí una fecha"
+                      : "Seleccionar..."}
+              </option>
+              {slots.map((slot) => {
+                const key = slotKeyOf(slot);
+                return (
+                  <option key={key} value={key}>
+                    {formatSlotRange(slot.startsAt, slot.endsAt)} (
+                    {slot.slotMinutes} min)
+                  </option>
+                );
+              })}
+            </select>
+            {patientId && formDay && !slotsLoading && slots.length === 0 && (
+              <p className="mt-2 text-sm text-muted">
+                No hay huecos libres esa fecha. Elegí otro día habilitado.
+              </p>
+            )}
+          </label>
           <label>
             <span className="field-label">Tipo de turno</span>
             <select
@@ -470,6 +749,23 @@ export function Agenda() {
               onChange={(e) => setNotes(e.target.value)}
             />
           </label>
+          {editing && (
+            <label>
+              <span className="field-label">Estado</span>
+              <select
+                className="field"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as AppointmentStatus)}
+                required
+              >
+                {APPOINTMENT_STATUSES.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="flex flex-wrap gap-2">
             <button className="btn-primary" disabled={pending}>
               {pending ? "Guardando..." : editing ? "Guardar" : "Asignar"}
@@ -515,7 +811,9 @@ export function Agenda() {
                         minute: "2-digit",
                       }).format(new Date(row.ends_at))}
                     </span>
-                    <span className="ml-2 rounded-full bg-sage px-2 py-0.5 text-xs font-semibold text-teal-dark">
+                    <span
+                      className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(row.status)}`}
+                    >
                       {appointmentStatusLabel(row.status)}
                     </span>
                   </p>
@@ -531,46 +829,12 @@ export function Agenda() {
                     {appointmentTypeLabel(row.appointment_type)}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    className="btn-ghost"
-                    disabled={pending}
-                    onClick={() => openEdit(row)}
-                  >
-                    Editar
-                  </button>
-                  {row.status === "scheduled" && (
-                    <>
-                      <button
-                        type="button"
-                        className="btn-ghost"
-                        disabled={pending}
-                        onClick={() => void setStatus(row, "completed")}
-                      >
-                        Atendido
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-ghost text-danger"
-                        disabled={pending}
-                        onClick={() => void setStatus(row, "cancelled")}
-                      >
-                        Cancelar
-                      </button>
-                    </>
-                  )}
-                  {row.status === "cancelled" && (
-                    <button
-                      type="button"
-                      className="btn-ghost"
-                      disabled={pending}
-                      onClick={() => void setStatus(row, "scheduled")}
-                    >
-                      Reactivar
-                    </button>
-                  )}
-                </div>
+                <AppointmentActions
+                  row={row}
+                  pending={pending}
+                  onEdit={() => openEdit(row)}
+                  onStatus={(status) => void updateAppointmentStatus(row, status)}
+                />
               </div>
             ))}
           </div>

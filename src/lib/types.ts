@@ -101,7 +101,7 @@ export type DoctorSchedule = {
   updated_at: string;
 };
 
-export type AppointmentStatus = "scheduled" | "cancelled" | "completed";
+export type AppointmentStatus = "scheduled" | "cancelled" | "completed" | "absent";
 
 export type AppointmentType = "control_salud" | "demanda_espontanea";
 
