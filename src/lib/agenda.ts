@@ -61,12 +61,12 @@ export function buildAvailableSlots(
   day: Date,
   schedules: DoctorSchedule[],
   appointments: Pick<Appointment, "starts_at" | "ends_at" | "status">[],
-  options?: { from?: Date },
+  options?: { from?: Date; includeOccupied?: boolean },
 ) {
   const weekday = day.getDay();
   const blocks = schedules.filter((item) => item.active && item.weekday === weekday);
   const busy = appointments.filter((item) => item.status === "scheduled");
-  const slots: { startsAt: Date; endsAt: Date; slotMinutes: number }[] = [];
+  const slots: SlotOption[] = [];
   const now = options?.from ?? new Date();
 
   for (const block of blocks) {
@@ -85,9 +85,13 @@ export function buildAvailableSlots(
         const b = new Date(item.ends_at).getTime();
         return startsAt.getTime() < b && endsAt.getTime() > a;
       });
-      if (!overlaps) {
-        slots.push({ startsAt, endsAt, slotMinutes: block.slot_minutes });
-      }
+      if (overlaps && !options?.includeOccupied) continue;
+      slots.push({
+        startsAt,
+        endsAt,
+        slotMinutes: block.slot_minutes,
+        occupied: overlaps,
+      });
     }
   }
 
@@ -137,6 +141,7 @@ export type SlotOption = {
   startsAt: Date;
   endsAt: Date;
   slotMinutes: number;
+  occupied?: boolean;
 };
 
 /** First free slot within maxDays, walking only schedule weekdays. */

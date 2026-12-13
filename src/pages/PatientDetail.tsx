@@ -161,14 +161,17 @@ export function PatientDetail() {
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link to={`/pacientes/${patient.id}/datos`} className="btn-ghost btn-equal">
+          <div className="grid w-full grid-cols-2 gap-2 sm:w-80 sm:shrink-0">
+            <Link to={`/pacientes/${patient.id}/datos`} className="btn-ghost h-full min-h-16 w-full whitespace-normal px-3 text-center leading-snug">
               Datos personales
             </Link>
-            <Link to={`/pacientes/${patient.id}/crecimiento`} className="btn-ghost btn-equal">
+            <Link to={`/pacientes/${patient.id}/crecimiento`} className="btn-ghost h-full min-h-16 w-full whitespace-normal px-3 text-center leading-snug">
               Gráficos de crecimiento
             </Link>
-            <Link to={`/pacientes/${patient.id}/consultas/nueva`} className="btn-primary btn-equal">
+            <Link to={`/pacientes/${patient.id}/documentos`} className="btn-ghost h-full min-h-16 w-full whitespace-normal px-3 text-center leading-snug">
+              Documentos
+            </Link>
+            <Link to={`/pacientes/${patient.id}/consultas/nueva`} className="btn-primary h-full min-h-16 w-full whitespace-normal px-3 text-center leading-snug">
               Nueva consulta
             </Link>
           </div>

@@ -140,6 +140,7 @@ export function PatientPortalBook() {
               starts_at: item.starts_at,
               ends_at: item.ends_at,
               status: "scheduled",
+              is_overbook: false,
               appointment_type: "demanda_espontanea",
               reason: null,
               notes: null,

@@ -50,6 +50,18 @@ export type Patient = {
   updated_at: string;
 };
 
+export type PatientDocument = {
+  id: string;
+  patient_id: string;
+  storage_path: string;
+  file_name: string;
+  description: string;
+  content_type: string | null;
+  byte_size: number | string | null;
+  created_by: string;
+  created_at: string;
+};
+
 export type VitalSigns = {
   systolic?: string;
   diastolic?: string;
@@ -112,6 +124,7 @@ export type Appointment = {
   starts_at: string;
   ends_at: string;
   status: AppointmentStatus;
+  is_overbook: boolean;
   appointment_type: AppointmentType;
   reason: string | null;
   notes: string | null;

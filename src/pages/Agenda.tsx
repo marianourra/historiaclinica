@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ScheduleCalendar } from "../components/ScheduleCalendar";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -31,7 +32,7 @@ import type {
 
 function withCurrentSlot(
   day: string,
-  slots: { startsAt: Date; endsAt: Date; slotMinutes: number }[],
+  slots: { startsAt: Date; endsAt: Date; slotMinutes: number; occupied?: boolean }[],
   editing: Appointment | null,
 ) {
   if (!editing || !day) return slots;
@@ -76,7 +77,7 @@ function StrokeIcon({ children }: { children: ReactNode }) {
 }
 
 function actionIcon(
-  kind: "edit" | "reschedule" | "done" | "absent" | "cancel" | "restore",
+  kind: "edit" | "reschedule" | "done" | "absent" | "cancel" | "restore" | "delete",
 ) {
   if (kind === "edit") {
     return (
@@ -119,6 +120,16 @@ function actionIcon(
       </StrokeIcon>
     );
   }
+  if (kind === "delete") {
+    return (
+      <StrokeIcon>
+        <path d="M3 6h18" />
+        <path d="M8 6V4h8v2" />
+        <path d="M19 6l-1 14H6L5 6" />
+        <path d="M10 11v6M14 11v6" />
+      </StrokeIcon>
+    );
+  }
   return (
     <StrokeIcon>
       <path d="M3 12a9 9 0 1 0 2.2-5.8" />
@@ -135,7 +146,7 @@ function TurnoAction({
   onClick,
 }: {
   label: string;
-  kind: "edit" | "reschedule" | "done" | "absent" | "cancel" | "restore";
+  kind: "edit" | "reschedule" | "done" | "absent" | "cancel" | "restore" | "delete";
   tone?: "default" | "primary" | "danger";
   disabled?: boolean;
   onClick: () => void;
@@ -164,11 +175,13 @@ function AppointmentActions({
   row,
   pending,
   onEdit,
+  onDelete,
   onStatus,
 }: {
   row: Appointment;
   pending: boolean;
   onEdit: () => void;
+  onDelete: () => void;
   onStatus: (status: AppointmentStatus) => void;
 }) {
   const scheduled = row.status === "scheduled";
@@ -237,6 +250,13 @@ function AppointmentActions({
             disabled={pending}
             onClick={onEdit}
           />
+          <TurnoAction
+            label="Eliminar"
+            kind="delete"
+            tone="danger"
+            disabled={pending}
+            onClick={onDelete}
+          />
         </div>
       </div>
     </div>
@@ -272,7 +292,9 @@ export function Agenda() {
     useState<AppointmentType>("control_salud");
   const [status, setStatus] = useState<AppointmentStatus>("scheduled");
   const [notes, setNotes] = useState("");
+  const [overbook, setOverbook] = useState(false);
   const [editing, setEditing] = useState<Appointment | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Appointment | null>(null);
 
   const dayStart = useMemo(() => new Date(`${day}T00:00:00`), [day]);
 
@@ -391,6 +413,7 @@ export function Agenda() {
               starts_at: item.starts_at,
               ends_at: item.ends_at,
               status: "scheduled",
+              is_overbook: false,
               appointment_type: "demanda_espontanea",
               reason: null,
               notes: null,
@@ -400,7 +423,7 @@ export function Agenda() {
             }) satisfies Appointment,
         );
         setFormBusy(busyRows);
-        if (editing) {
+        if (editing || overbook) {
           setSuggestionLabel(null);
           return;
         }
@@ -426,16 +449,20 @@ export function Agenda() {
     return () => {
       active = false;
     };
-  }, [user, showForm, editing, patientId, schedules]);
+  }, [user, showForm, editing, overbook, patientId, schedules]);
+
+  const allowOccupied = overbook || Boolean(editing?.is_overbook);
 
   const slots = useMemo(() => {
     if (!patientId || !formDayStart) return [];
     return withCurrentSlot(
       formDay,
-      buildAvailableSlots(formDayStart, schedules, formBusy),
+      buildAvailableSlots(formDayStart, schedules, formBusy, {
+        includeOccupied: allowOccupied,
+      }),
       editing,
     );
-  }, [patientId, formDay, formDayStart, schedules, formBusy, editing]);
+  }, [patientId, formDay, formDayStart, schedules, formBusy, editing, allowOccupied]);
 
   function openCreate() {
     setEditing(null);
@@ -447,7 +474,13 @@ export function Agenda() {
     setAppointmentType("control_salud");
     setStatus("scheduled");
     setNotes("");
+    setOverbook(false);
     setShowForm(true);
+  }
+
+  function openOverbook() {
+    openCreate();
+    setOverbook(true);
   }
 
   function openEdit(row: Appointment) {
@@ -463,6 +496,7 @@ export function Agenda() {
     setAppointmentType(row.appointment_type ?? "demanda_espontanea");
     setStatus(row.status);
     setNotes(row.notes ?? "");
+    setOverbook(Boolean(row.is_overbook));
     setSuggestionLabel(null);
     setShowForm(true);
   }
@@ -486,6 +520,7 @@ export function Agenda() {
             appointment_type: appointmentType,
             notes: notes.trim() || null,
             status,
+            is_overbook: editing.is_overbook,
           })
           .eq("id", editing.id);
         if (updateError) throw updateError;
@@ -510,6 +545,7 @@ export function Agenda() {
             status: "scheduled",
             appointment_type: appointmentType,
             notes: notes.trim() || null,
+            is_overbook: overbook,
             created_by: user.id,
           })
           .select("id")
@@ -567,6 +603,26 @@ export function Agenda() {
     }
   }
 
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setPending(true);
+    setError(null);
+    try {
+      const { error: deleteError } = await supabase
+        .from("appointments")
+        .delete()
+        .eq("id", deleteTarget.id);
+      if (deleteError) throw deleteError;
+      setDeleteTarget(null);
+      if (editing?.id === deleteTarget.id) setShowForm(false);
+      await refresh(day);
+    } catch (err) {
+      setError(errorMessage(err, "No se pudo eliminar el turno."));
+    } finally {
+      setPending(false);
+    }
+  }
+
   const dayLabel = new Intl.DateTimeFormat("es-AR", {
     weekday: "long",
     day: "2-digit",
@@ -595,6 +651,13 @@ export function Agenda() {
             <button type="button" className="btn-primary" onClick={openCreate}>
               Asignar turno
             </button>
+            <button
+              type="button"
+              className="btn-ghost border-gold/60 bg-gold/20"
+              onClick={openOverbook}
+            >
+              Sobreturno
+            </button>
           </div>
         )}
       </div>
@@ -604,8 +667,20 @@ export function Agenda() {
       {showForm && (
         <form onSubmit={onSubmit} className="card mb-6 grid gap-4 p-6">
           <h2 className="font-display text-2xl">
-            {editing ? "Modificar turno" : "Nuevo turno"}
+            {editing
+              ? editing.is_overbook
+                ? "Modificar sobreturno"
+                : "Modificar turno"
+              : overbook
+                ? "Nuevo sobreturno"
+                : "Nuevo turno"}
           </h2>
+          {allowOccupied && !editing && (
+            <p className="rounded-xl bg-gold/25 px-3 py-2 text-sm text-ink">
+              El sobreturno usa un horario de tu agenda aunque ese lugar ya
+              tenga un turno. Solo lo podés crear vos, desde acá.
+            </p>
+          )}
           {!editing ? (
             <label>
               <span className="field-label">1. Paciente</span>
@@ -661,7 +736,9 @@ export function Agenda() {
                 const dayDate = parseLocalDateInput(nextDay);
                 const daySlots = withCurrentSlot(
                   nextDay,
-                  buildAvailableSlots(dayDate, schedules, formBusy),
+                  buildAvailableSlots(dayDate, schedules, formBusy, {
+                    includeOccupied: allowOccupied,
+                  }),
                   editing,
                 );
                 const currentKey = editing
@@ -690,7 +767,11 @@ export function Agenda() {
           </div>
           <label>
             <span className="field-label">
-              {editing ? "Horario" : "3. Horario disponible"}
+              {editing
+                ? "Horario"
+                : allowOccupied
+                  ? "3. Horario de la agenda"
+                  : "3. Horario disponible"}
             </span>
             <select
               className="field"
@@ -714,13 +795,16 @@ export function Agenda() {
                   <option key={key} value={key}>
                     {formatSlotRange(slot.startsAt, slot.endsAt)} (
                     {slot.slotMinutes} min)
+                    {slot.occupied ? " · ocupado" : ""}
                   </option>
                 );
               })}
             </select>
             {patientId && formDay && !slotsLoading && slots.length === 0 && (
               <p className="mt-2 text-sm text-muted">
-                No hay huecos libres esa fecha. Elegí otro día habilitado.
+                {allowOccupied
+                  ? "Ese día no tiene horario de atención. Elegí un día de la agenda."
+                  : "No hay huecos libres esa fecha. Elegí otro día habilitado."}
               </p>
             )}
           </label>
@@ -768,7 +852,13 @@ export function Agenda() {
           )}
           <div className="flex flex-wrap gap-2">
             <button className="btn-primary" disabled={pending}>
-              {pending ? "Guardando..." : editing ? "Guardar" : "Asignar"}
+              {pending
+                ? "Guardando..."
+                : editing
+                  ? "Guardar"
+                  : overbook
+                    ? "Asignar sobreturno"
+                    : "Asignar"}
             </button>
             <button
               type="button"
@@ -799,7 +889,9 @@ export function Agenda() {
               appointments.map((row) => (
               <div
                 key={row.id}
-                className="flex flex-wrap items-start justify-between gap-3 px-5 py-4"
+                className={`flex flex-wrap items-start justify-between gap-3 px-5 py-4 ${
+                  row.is_overbook ? "border-l-4 border-l-gold bg-gold/15" : ""
+                }`}
               >
                 <div>
                   <p className="font-semibold">
@@ -816,6 +908,11 @@ export function Agenda() {
                     >
                       {appointmentStatusLabel(row.status)}
                     </span>
+                    {row.is_overbook && (
+                      <span className="ml-2 rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-ink">
+                        Sobreturno
+                      </span>
+                    )}
                   </p>
                   <p className="mt-1 text-sm">
                     {row.patient
@@ -833,12 +930,38 @@ export function Agenda() {
                   row={row}
                   pending={pending}
                   onEdit={() => openEdit(row)}
+                  onDelete={() => setDeleteTarget(row)}
                   onStatus={(status) => void updateAppointmentStatus(row, status)}
                 />
               </div>
             ))}
           </div>
         </section>
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        badge="Eliminar turno"
+        title="¿Eliminás este turno?"
+        message={
+          deleteTarget
+            ? `Se borra el registro del ${formatDateTime(deleteTarget.starts_at)}${
+                deleteTarget.patient
+                  ? ` de ${fullName(
+                      deleteTarget.patient.first_name,
+                      deleteTarget.patient.last_name,
+                    )}`
+                  : ""
+              }. Esta acción no se puede deshacer.`
+            : ""
+        }
+        confirmLabel="Sí, eliminar"
+        pendingLabel="Eliminando..."
+        danger
+        pending={pending}
+        onCancel={() => {
+          if (!pending) setDeleteTarget(null);
+        }}
+        onConfirm={() => void confirmDelete()}
+      />
     </div>
   );
 }

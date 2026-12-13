@@ -13,6 +13,7 @@ import { GrowthCharts } from "./pages/GrowthCharts";
 import { Login } from "./pages/Login";
 import { Parametrization } from "./pages/Parametrization";
 import { PatientDetail } from "./pages/PatientDetail";
+import { PatientDocumentsPage } from "./pages/PatientDocumentsPage";
 import { PatientForm } from "./pages/PatientForm";
 import { PatientPersonal } from "./pages/PatientPersonal";
 import { PatientPortal } from "./pages/PatientPortal";
@@ -63,6 +64,14 @@ export default function App() {
           element={
             <DoctorRoute>
               <GrowthCharts />
+            </DoctorRoute>
+          }
+        />
+        <Route
+          path="pacientes/:patientId/documentos"
+          element={
+            <DoctorRoute>
+              <PatientDocumentsPage />
             </DoctorRoute>
           }
         />
