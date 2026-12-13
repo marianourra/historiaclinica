@@ -43,16 +43,6 @@ function AppointmentRow({
         </p>
         <p className="mt-1 text-sm text-muted">
           {appointmentTypeLabel(row.appointment_type)}
-          {" · "}
-          {new Intl.DateTimeFormat("es-AR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }).format(new Date(row.starts_at))}
-          {" – "}
-          {new Intl.DateTimeFormat("es-AR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }).format(new Date(row.ends_at))}
         </p>
       </div>
       {showCancel && onCancel && (

@@ -6,7 +6,7 @@ import {
   APPOINTMENT_TYPES,
   buildAvailableSlots,
   findNextAvailableSlot,
-  formatSlotRange,
+  formatSlotStart,
   formatSuggestedSlot,
   parseLocalDateInput,
   slotKeyOf,
@@ -156,7 +156,7 @@ export function PatientPortalBook() {
         if (next) {
           setDay(next.day);
           setSlotKey(slotKeyOf(next.slot));
-          setSuggestionLabel(formatSuggestedSlot(next.day, next.slot));
+          setSuggestionLabel(formatSuggestedSlot(next.day, next.slot, "start"));
         } else {
           setDay("");
           setSlotKey("");
@@ -373,8 +373,7 @@ export function PatientPortalBook() {
                     const key = slotKeyOf(slot);
                     return (
                       <option key={key} value={key}>
-                        {formatSlotRange(slot.startsAt, slot.endsAt)} (
-                        {slot.slotMinutes} min)
+                        {formatSlotStart(slot.startsAt)}
                       </option>
                     );
                   })}

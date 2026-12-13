@@ -98,12 +98,19 @@ export function buildAvailableSlots(
   return slots.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 }
 
-export function formatSlotRange(startsAt: Date, endsAt: Date) {
-  const fmt = new Intl.DateTimeFormat("es-AR", {
+function formatClock(value: Date) {
+  return new Intl.DateTimeFormat("es-AR", {
     hour: "2-digit",
     minute: "2-digit",
-  });
-  return `${fmt.format(startsAt)} – ${fmt.format(endsAt)}`;
+  }).format(value);
+}
+
+export function formatSlotStart(startsAt: Date) {
+  return formatClock(startsAt);
+}
+
+export function formatSlotRange(startsAt: Date, endsAt: Date) {
+  return `${formatClock(startsAt)} – ${formatClock(endsAt)}`;
 }
 
 export function toLocalDateInput(value = new Date()) {
@@ -168,14 +175,22 @@ export function findNextAvailableSlot(
   return null;
 }
 
-export function formatSuggestedSlot(day: string, slot: SlotOption) {
+export function formatSuggestedSlot(
+  day: string,
+  slot: SlotOption,
+  time: "range" | "start" = "range",
+) {
   const date = parseLocalDateInput(day);
   const dayLabel = new Intl.DateTimeFormat("es-AR", {
     weekday: "long",
     day: "2-digit",
     month: "short",
   }).format(date);
-  return `${dayLabel} · ${formatSlotRange(slot.startsAt, slot.endsAt)}`;
+  const clock =
+    time === "start"
+      ? formatSlotStart(slot.startsAt)
+      : formatSlotRange(slot.startsAt, slot.endsAt);
+  return `${dayLabel} · ${clock}`;
 }
 
 export function slotKeyOf(slot: Pick<SlotOption, "startsAt" | "endsAt">) {
