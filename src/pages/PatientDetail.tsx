@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { BackLink } from "../components/BackLink";
+import { BrandLoader } from "../components/BrandLoader";
 import { EditableField } from "../components/EditableField";
 import { useAuth } from "../context/AuthContext";
 import { consultationTypeLabel } from "../lib/consultations";
@@ -114,7 +115,7 @@ export function PatientDetail() {
     }
   }
 
-  if (loading) return <p className="text-muted">Cargando historia...</p>;
+  if (loading) return <BrandLoader label="Cargando historia..." />;
   if (error) return <p className="text-danger">{error}</p>;
   if (!patient) return <p>No encontramos este paciente.</p>;
 

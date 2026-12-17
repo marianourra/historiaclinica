@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { BrandLoader } from "./BrandLoader";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { useAuth } from "../context/AuthContext";
 import { formatDateTime } from "../lib/format";
@@ -260,7 +261,7 @@ export function PatientDocuments({
       <section className="border-t border-line pt-6">
         <h2 className="font-display text-2xl">Documentos adjuntos</h2>
         <div className="mt-4 grid gap-3">
-          {loading && <p className="text-sm text-muted">Cargando documentos...</p>}
+          {loading && <BrandLoader compact label="Cargando documentos..." />}
           {error && <p className="text-sm text-danger">{error}</p>}
           {!loading && documents.length === 0 && (
             <p className="text-sm text-muted">Todavía no hay documentos adjuntos.</p>
@@ -330,7 +331,7 @@ export function PatientDocuments({
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-auto bg-white p-4">
-              {preview.loading && <p className="text-sm text-muted">Abriendo archivo...</p>}
+              {preview.loading && <BrandLoader compact label="Abriendo archivo..." />}
               {preview.error && <p className="text-sm text-danger">{preview.error}</p>}
               {!preview.loading && !preview.error && preview.kind === "image" && preview.url && (
                 <img

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { BackLink } from "../components/BackLink";
+import { BrandLoader } from "../components/BrandLoader";
 import { InfantBirthHeader } from "../components/InfantBirthHeader";
 import { PercentileMark } from "../components/PercentileMark";
 import { useAuth } from "../context/AuthContext";
@@ -45,7 +46,7 @@ export function PatientPortalConsultation() {
     };
   }, [consultationId, profile?.patient_id]);
 
-  if (loading) return <p className="text-muted">Cargando consulta...</p>;
+  if (loading) return <BrandLoader label="Cargando consulta..." />;
   if (error) return <p className="text-danger">{error}</p>;
   if (!consultation) return <p>No encontramos esta consulta.</p>;
 

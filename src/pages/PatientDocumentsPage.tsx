@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { BackLink } from "../components/BackLink";
+import { BrandLoader } from "../components/BrandLoader";
 import { PatientDocuments } from "../components/PatientDocuments";
 import { fullName } from "../lib/format";
 import { supabase } from "../lib/supabase";
@@ -31,7 +32,7 @@ export function PatientDocumentsPage() {
     };
   }, [patientId]);
 
-  if (loading) return <p className="text-muted">Cargando documentos...</p>;
+  if (loading) return <BrandLoader label="Cargando documentos..." />;
   if (error) return <p className="text-danger">{error}</p>;
   if (!patient) return <p>No encontramos este paciente.</p>;
 

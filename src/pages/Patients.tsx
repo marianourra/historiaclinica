@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { BrandLoader } from "../components/BrandLoader";
 import { supabase } from "../lib/supabase";
 import type { Patient } from "../lib/types";
 import { formatAge, formatDate, fullName } from "../lib/format";
@@ -70,7 +71,7 @@ export function Patients() {
         />
       </div>
 
-      {loading && <p className="text-muted">Cargando pacientes...</p>}
+      {loading && <BrandLoader label="Cargando pacientes..." />}
       {error && <p className="text-danger">{error}</p>}
 
       {!loading && filtered.length === 0 && (

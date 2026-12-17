@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { BrandLoader } from "../components/BrandLoader";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ScheduleCalendar } from "../components/ScheduleCalendar";
 import { useAuth } from "../context/AuthContext";
@@ -877,9 +878,7 @@ export function Agenda() {
             <p className="text-sm text-muted">{appointments.length} registros</p>
           </div>
           <div className="divide-y divide-line">
-            {listLoading && (
-              <p className="px-5 py-6 text-sm text-muted">Cargando...</p>
-            )}
+            {listLoading && <BrandLoader compact label="Cargando turnos..." />}
             {!listLoading && appointments.length === 0 && (
               <p className="px-5 py-6 text-sm text-muted">
                 No hay turnos cargados para esta fecha.

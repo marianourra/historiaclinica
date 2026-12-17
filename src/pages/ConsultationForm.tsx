@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { BackLink } from "../components/BackLink";
+import { BrandLoader } from "../components/BrandLoader";
 import { InfantBirthHeader } from "../components/InfantBirthHeader";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -217,7 +218,7 @@ export function ConsultationForm() {
     navigate(`/consultas/${data.id}`);
   }
 
-  if (!ready) return <p className="text-muted">Cargando consulta...</p>;
+  if (!ready) return <BrandLoader label="Cargando consulta..." />;
 
   if (locked) {
     return (

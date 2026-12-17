@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
+import { LogoDraw } from "../components/LogoDraw";
 import { useAuth } from "../context/AuthContext";
 import { authErrorMessage } from "../lib/authErrors";
 
@@ -86,21 +87,19 @@ export function Login() {
   }
 
   return (
-    <div className="relative mx-auto flex min-h-screen max-w-6xl items-center px-5 py-12">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_20%_0%,rgb(207_228_216/0.7),transparent_55%),radial-gradient(ellipse_at_90%_10%,rgb(243_231_200/0.55),transparent_45%)]"
-      />
+    <div className="login-scene">
+      <div className="login-orb login-orb-a" aria-hidden />
+      <div className="login-orb login-orb-b" aria-hidden />
+      <div className="login-orb login-orb-c" aria-hidden />
 
-      <div className="relative mx-auto grid w-full items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="max-w-xl">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-teal">
-            Acceso seguro
-          </p>
-          <h1 className="font-display text-5xl leading-[1.05] text-ink sm:text-6xl">
-            Consultorio Virtual
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl items-center px-5 py-12">
+      <div className="mx-auto grid w-full items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="login-enter mx-auto w-full max-w-xl text-center">
+          <LogoDraw className="mx-auto mb-7 w-36 sm:w-40" />
+          <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">
+            Consultorio virtual
           </h1>
-          <p className="mt-5 max-w-md text-base leading-7 text-muted">
+          <p className="mx-auto mt-4 max-w-md text-base leading-7 text-muted">
             Historias clínicas, agenda de turnos y portal para pacientes en un
             solo lugar.
           </p>
@@ -108,7 +107,7 @@ export function Login() {
 
         <form
           onSubmit={onSubmit}
-          className="card mx-auto w-full max-w-md p-8 sm:p-9"
+          className="login-enter login-enter-late card mx-auto w-full max-w-md p-8 sm:p-9"
         >
           <h2 className="font-display text-2xl text-ink">Ingresar</h2>
           <p className="mt-1 mb-7 text-sm text-muted">
@@ -169,6 +168,7 @@ export function Login() {
             {pending ? "Ingresando..." : "Entrar"}
           </button>
         </form>
+      </div>
       </div>
     </div>
   );

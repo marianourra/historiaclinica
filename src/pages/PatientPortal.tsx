@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { BrandLoader } from "../components/BrandLoader";
 import { useAuth } from "../context/AuthContext";
 import { consultationTypeLabel } from "../lib/consultations";
 import {
@@ -60,7 +61,7 @@ export function PatientPortal() {
     };
   }, [profile?.patient_id]);
 
-  if (loading) return <p className="text-muted">Cargando tu información...</p>;
+  if (loading) return <BrandLoader label="Cargando tu información..." />;
 
   if (error) {
     return (

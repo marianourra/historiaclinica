@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { BrandLoader } from "../components/BrandLoader";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useAuth } from "../context/AuthContext";
 import { appointmentStatusLabel, appointmentTypeLabel } from "../lib/agenda";
@@ -171,7 +172,7 @@ export function PatientPortalAppointments() {
       {error && <p className="mb-4 text-sm text-danger">{error}</p>}
 
       {loading ? (
-        <p className="text-muted">Cargando turnos...</p>
+        <BrandLoader label="Cargando turnos..." />
       ) : (
         <>
           <section className="card overflow-hidden">

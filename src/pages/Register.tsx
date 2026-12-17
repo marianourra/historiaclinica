@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
+import { BrandLogo } from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { authErrorMessage } from "../lib/authErrors";
 
@@ -33,6 +34,7 @@ export function Register() {
   return (
     <div className="mx-auto flex min-h-screen max-w-lg items-center px-5 py-10">
       <form onSubmit={onSubmit} className="card w-full p-8">
+        <BrandLogo className="mb-6 h-auto w-28" />
         <h1 className="font-display text-3xl">Alta de médico</h1>
         <p className="mt-1 mb-6 text-sm text-muted">
           Creá tu usuario para registrar pacientes y consultas. El correo tiene

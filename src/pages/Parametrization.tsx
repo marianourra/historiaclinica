@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { BrandLoader } from "../components/BrandLoader";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import {
   createDoctor,
@@ -374,9 +375,7 @@ export function Parametrization() {
           <p className="text-sm text-muted">{list.length} usuarios</p>
         </div>
         <div className="divide-y divide-line">
-          {loading && (
-            <p className="px-5 py-6 text-sm text-muted">Cargando...</p>
-          )}
+          {loading && <BrandLoader compact label="Cargando..." />}
           {!loading && list.length === 0 && (
             <p className="px-5 py-6 text-sm text-muted">
               {tab === "medico"

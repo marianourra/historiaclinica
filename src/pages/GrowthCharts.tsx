@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { BackLink } from "../components/BackLink";
+import { BrandLoader } from "../components/BrandLoader";
 import { GrowthChart } from "../components/GrowthChart";
 import { bodyMassIndex, formatDate, fullName, sexLabel } from "../lib/format";
 import {
@@ -60,7 +61,7 @@ export function GrowthCharts() {
     [chart, patient, consultations],
   );
 
-  if (loading) return <p className="text-muted">Cargando gráficos...</p>;
+  if (loading) return <BrandLoader label="Cargando gráficos..." />;
   if (error) return <p className="text-danger">{error}</p>;
   if (!patient) return <p>No encontramos este paciente.</p>;
 

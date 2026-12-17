@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { BrandLoader } from "../components/BrandLoader";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useAuth } from "../context/AuthContext";
 import { WEEKDAYS, weekdayLabel } from "../lib/agenda";
@@ -203,9 +204,7 @@ export function DoctorSchedules() {
           <p className="text-sm text-muted">{rows.length} bloques</p>
         </div>
         <div className="divide-y divide-line">
-          {loading && (
-            <p className="px-5 py-6 text-sm text-muted">Cargando...</p>
-          )}
+          {loading && <BrandLoader compact label="Cargando..." />}
           {!loading && rows.length === 0 && (
             <p className="px-5 py-6 text-sm text-muted">
               Todavía no definiste horarios de atención.

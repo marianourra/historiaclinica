@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { BackLink } from "../components/BackLink";
+import { BrandLoader } from "../components/BrandLoader";
 import { formatDate, fullName, sexLabel } from "../lib/format";
 import {
   clearAllPatientPhotos,
@@ -190,7 +191,7 @@ export function PatientPersonal() {
     }
   }
 
-  if (loading) return <p className="text-muted">Cargando datos personales...</p>;
+  if (loading) return <BrandLoader label="Cargando datos personales..." />;
   if (!patient || !form) return <p>{error || "No encontramos este paciente."}</p>;
 
   const currentPhoto =

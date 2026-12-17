@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { BrandLoader } from "../components/BrandLoader";
 import { ScheduleCalendar } from "../components/ScheduleCalendar";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -245,7 +246,7 @@ export function PatientPortalBook() {
     }
   }
 
-  if (loading) return <p className="text-muted">Cargando médicos...</p>;
+  if (loading) return <BrandLoader label="Cargando médicos..." />;
 
   return (
     <div>
