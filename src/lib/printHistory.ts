@@ -91,7 +91,7 @@ function consultationBlock(consultation: Consultation, patient: Patient) {
       ${vitalsBlock(consultation, patient)}
       <div class="box"><h3>Examen físico</h3><p>${text(consultation.physical_exam)}</p></div>
       <div class="box"><h3>Diagnóstico</h3><p>${text(consultation.diagnosis)}</p></div>
-      <div class="box"><h3>Tratamiento</h3><p>${text(consultation.treatment)}</p></div>
+      <div class="box"><h3>Indicaciones</h3><p>${text(consultation.treatment)}</p></div>
     </article>
   `;
 }

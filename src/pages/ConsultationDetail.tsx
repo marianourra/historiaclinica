@@ -127,7 +127,7 @@ export function ConsultationDetail() {
         </div>
         <Block title="Examen físico" body={consultation.physical_exam} />
         <Block title="Diagnóstico" body={consultation.diagnosis} />
-        <Block title="Tratamiento" body={consultation.treatment} />
+        <Block title="Indicaciones" body={consultation.treatment} />
         <Block title="Observaciones" body={consultation.notes} />
       </div>
     </article>

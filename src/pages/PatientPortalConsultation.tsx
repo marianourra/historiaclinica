@@ -7,7 +7,6 @@ import { useAuth } from "../context/AuthContext";
 import {
   consultationTypeLabel,
   hasInfantBirthData,
-  illnessLabel,
   infantBirthFromPatient,
   normalizeInfantBirthData,
   vitalFieldsFor,
@@ -84,7 +83,6 @@ export function PatientPortalConsultation() {
 
       <div className="mt-6 grid gap-4">
         <Block title="Motivo" body={consultation.reason} />
-        <Block title={illnessLabel(type)} body={consultation.current_illness} />
         {vitalFields.length > 0 && (
           <div className="card p-5">
             <h2 className="field-label">Signos vitales</h2>
@@ -106,10 +104,7 @@ export function PatientPortalConsultation() {
             </div>
           </div>
         )}
-        <Block title="Examen físico" body={consultation.physical_exam} />
-        <Block title="Diagnóstico" body={consultation.diagnosis} />
-        <Block title="Tratamiento" body={consultation.treatment} />
-        <Block title="Observaciones" body={consultation.notes} />
+        <Block title="Indicaciones" body={consultation.treatment} />
       </div>
     </article>
   );

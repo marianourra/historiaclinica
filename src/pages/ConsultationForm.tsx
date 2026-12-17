@@ -337,7 +337,7 @@ export function ConsultationForm() {
           <textarea className="field min-h-24" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} />
         </label>
         <label>
-          <span className="field-label">Indicaciones / tratamiento</span>
+          <span className="field-label">Indicaciones</span>
           <textarea className="field min-h-24" value={treatment} onChange={(e) => setTreatment(e.target.value)} />
         </label>
         <label>
