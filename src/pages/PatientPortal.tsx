@@ -1,22 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { consultationTypeLabel } from "../lib/consultations";
 import {
   formatAge,
-  formatDate,
   formatDateTime,
   fullName,
   sexLabel,
 } from "../lib/format";
+import { patientPhotoUrl, uploadPatientPhoto } from "../lib/patientPhoto";
 import { supabase } from "../lib/supabase";
 import type { Consultation, Patient } from "../lib/types";
 
 export function PatientPortal() {
   const { profile } = useAuth();
+  const fileRef = useRef<HTMLInputElement>(null);
   const [patient, setPatient] = useState<Patient | null>(null);
-  const [lastConsult, setLastConsult] = useState<Consultation | null>(null);
+  const [consultations, setConsultations] = useState<Consultation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [photoPending, setPhotoPending] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -34,9 +38,7 @@ export function PatientPortal() {
           .from("consultations")
           .select("*, doctor:profiles(full_name, specialty)")
           .eq("patient_id", profile.patient_id)
-          .order("consultation_date", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
+          .order("consultation_date", { ascending: false }),
       ]);
       if (!active) return;
       if (patientRes.error) {
@@ -48,7 +50,7 @@ export function PatientPortal() {
         return;
       }
       setPatient(patientRes.data as Patient | null);
-      setLastConsult(consultRes.data as Consultation | null);
+      setConsultations((consultRes.data as Consultation[]) ?? []);
     }
     load().finally(() => {
       if (active) setLoading(false);
@@ -74,21 +76,74 @@ export function PatientPortal() {
   }
 
   const age = formatAge(patient.birth_date);
+  const photoUrl = patientPhotoUrl(patient.photo_path);
+
+  async function onPhotoPick(file: File | null) {
+    if (!file || !patient) return;
+    if (!file.type.startsWith("image/")) {
+      setPhotoError("Elegí una imagen.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError("La foto no puede superar los 5 MB.");
+      return;
+    }
+    setPhotoError(null);
+    setPhotoPending(true);
+    try {
+      const path = await uploadPatientPhoto(patient.id, file, patient.photo_path);
+      const { error: saveError } = await supabase.rpc("set_my_patient_photo", {
+        next_path: path,
+      });
+      if (saveError) throw new Error(saveError.message);
+      setPatient({ ...patient, photo_path: path });
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : "No se pudo actualizar la foto.");
+    } finally {
+      setPhotoPending(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
 
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal">
-            Mi historia
-          </p>
-          <h1 className="font-display mt-1 text-4xl">
-            {fullName(patient.first_name, patient.last_name)}
-          </h1>
-          <p className="mt-2 text-sm text-muted">
-            {patient.document_type} {patient.document_number}
-            {age != null ? ` · ${age}` : ""} · {sexLabel(patient.sex)}
-          </p>
+        <div className="flex min-w-0 items-start gap-4">
+          <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-line bg-sage/40 sm:h-20 sm:w-20">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={`Foto de ${patient.first_name}`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="px-2 text-center text-[10px] text-muted">Sin foto</span>
+            )}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal">
+              Mi historia
+            </p>
+            <h1 className="font-display mt-1 text-4xl">
+              {fullName(patient.first_name, patient.last_name)}
+            </h1>
+            <p className="mt-2 text-sm text-muted">
+              {patient.document_type} {patient.document_number}
+              {age != null ? ` · ${age}` : ""} · {sexLabel(patient.sex)}
+            </p>
+            <label className="btn-ghost mt-3 cursor-pointer">
+              {photoPending ? "Guardando foto..." : "Cambiar foto"}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="sr-only"
+                disabled={photoPending}
+                onChange={(event) => void onPhotoPick(event.target.files?.[0] ?? null)}
+              />
+            </label>
+            {photoError && <p className="mt-2 text-sm text-danger">{photoError}</p>}
+          </div>
         </div>
         <Link to="/portal/turnos/nuevo" className="btn-primary">
           Pedir turno
@@ -130,46 +185,35 @@ export function PatientPortal() {
         </section>
 
         <section className="card p-6">
-          <h2 className="font-display text-2xl">Última consulta</h2>
-          {!lastConsult ? (
-            <p className="mt-4 text-sm text-muted">
-              Todavía no hay consultas registradas.
-            </p>
+          <h2 className="font-display text-2xl">Historial de consultas</h2>
+          <p className="mt-1 mb-5 text-sm text-muted">
+            {consultations.length} consultas registradas
+          </p>
+          {consultations.length === 0 ? (
+            <p className="text-sm text-muted">Todavía no hay consultas en esta historia.</p>
           ) : (
-            <div className="mt-5 space-y-4 text-sm">
-              <p>
-                <span className="field-label">Fecha</span>
-                {formatDateTime(lastConsult.consultation_date)}
-              </p>
-              <p>
-                <span className="field-label">Médico</span>
-                {lastConsult.doctor?.full_name || "—"}
-                {lastConsult.doctor?.specialty
-                  ? ` · ${lastConsult.doctor.specialty}`
-                  : ""}
-              </p>
-              <p>
-                <span className="field-label">Motivo</span>
-                {lastConsult.reason || "—"}
-              </p>
-              <p>
-                <span className="field-label">Diagnóstico</span>
-                {lastConsult.diagnosis || "—"}
-              </p>
-              <p>
-                <span className="field-label">Indicaciones</span>
-                <span className="block whitespace-pre-wrap">
-                  {lastConsult.treatment || "—"}
-                </span>
-              </p>
-              <p className="text-xs text-muted">
-                Registrada el {formatDate(lastConsult.created_at)}
-              </p>
+            <div className="grid gap-3">
+              {consultations.map((consultation) => (
+                <div key={consultation.id} className="rounded-2xl border border-line bg-white p-4">
+                  <Link
+                    to={`/portal/consultas/${consultation.id}`}
+                    className="block hover:text-teal-dark"
+                  >
+                    <p className="line-clamp-2 text-sm font-semibold">
+                      {consultation.diagnosis || "Consulta sin diagnóstico"}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
+                      {consultationTypeLabel(consultation.consultation_type)} ·{" "}
+                      {formatDateTime(consultation.consultation_date)}
+                    </p>
+                    {consultation.doctor?.full_name && (
+                      <p className="mt-2 text-xs text-teal">{consultation.doctor.full_name}</p>
+                    )}
+                  </Link>
+                </div>
+              ))}
             </div>
           )}
-          <Link to="/portal/turnos" className="btn-ghost mt-6 inline-flex">
-            Ver mis turnos
-          </Link>
         </section>
       </div>
     </div>

@@ -17,6 +17,7 @@ import { PatientDocumentsPage } from "./pages/PatientDocumentsPage";
 import { PatientForm } from "./pages/PatientForm";
 import { PatientPersonal } from "./pages/PatientPersonal";
 import { PatientPortal } from "./pages/PatientPortal";
+import { PatientPortalConsultation } from "./pages/PatientPortalConsultation";
 import { PatientPortalAppointments } from "./pages/PatientPortalAppointments";
 import { PatientPortalBook } from "./pages/PatientPortalBook";
 import { Register } from "./pages/Register";
@@ -120,6 +121,14 @@ export default function App() {
           element={
             <PatientRoute>
               <PatientPortal />
+            </PatientRoute>
+          }
+        />
+        <Route
+          path="portal/consultas/:consultationId"
+          element={
+            <PatientRoute>
+              <PatientPortalConsultation />
             </PatientRoute>
           }
         />
