@@ -30,8 +30,11 @@ export function Layout() {
       {useSidebar && (
         <aside className="border-b border-line/80 bg-card/90 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
           <div className="flex h-full flex-col px-4 py-5">
-            <NavLink to={isPatient ? "/portal" : "/"} className="mb-6 block px-1">
-              <BrandLogo className="h-auto w-32" />
+            <NavLink
+              to={isPatient ? "/portal" : "/"}
+              className="brand-hover mb-6 block px-1"
+            >
+              <BrandLogo interactive className="h-auto w-32" />
               <span className="mt-2 block text-xs text-muted">
                 {isPatient ? "Portal del paciente" : "Administración"}
               </span>
@@ -90,7 +93,7 @@ export function Layout() {
         {isDoctor && !isAdmin && (
           <header className="sticky top-0 z-20 border-b border-line/80 bg-card/85 backdrop-blur-md">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-              <NavLink to="/" className="min-w-0">
+              <NavLink to="/" className="brand-hover min-w-0">
                 <BrandLockup />
               </NavLink>
               <nav className="hidden items-center gap-2 sm:flex">

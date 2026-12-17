@@ -1,16 +1,6 @@
-import { LOGO_MARK_PATHS } from "./logoMarkPaths";
+import { logoDrawStrokes } from "./logoMarkPaths";
 
-const DRAW_SECONDS = 2.8;
-const DRAW_START = 0.4;
-const TOTAL = LOGO_MARK_PATHS.reduce((sum, stroke) => sum + stroke.len, 0);
-
-let elapsed = 0;
-const STROKES = LOGO_MARK_PATHS.map((stroke) => {
-  const delay = DRAW_START + (elapsed / TOTAL) * DRAW_SECONDS;
-  const duration = Math.max(0.16, (stroke.len / TOTAL) * DRAW_SECONDS);
-  elapsed += stroke.len;
-  return { ...stroke, delay, duration };
-});
+const STROKES = logoDrawStrokes(2.8, 0.4);
 
 export function LogoDraw({ className = "" }: { className?: string }) {
   return (

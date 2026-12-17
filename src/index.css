@@ -230,7 +230,7 @@ body {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation-name: login-logo-draw;
-  animation-timing-function: ease-in-out;
+  animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
 
@@ -265,6 +265,52 @@ body {
   to {
     opacity: 1;
     clip-path: inset(0 0 0 0);
+  }
+}
+
+.brand-hover-stroke {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.brand-hover-finish {
+  opacity: 1;
+}
+
+.brand-hover:hover .brand-hover-stroke,
+.brand-hover:focus-visible .brand-hover-stroke {
+  stroke-dashoffset: 1;
+  animation-name: brand-hover-draw;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.brand-hover:hover .brand-hover-finish,
+.brand-hover:focus-visible .brand-hover-finish {
+  opacity: 0;
+  animation: brand-hover-finish 0.45s ease 2.55s forwards;
+}
+
+@keyframes brand-hover-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes brand-hover-finish {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -317,237 +363,6 @@ body {
   }
 }
 
-.brand-loader-stroke:nth-child(1) {
-  animation-name: brand-loader-s1;
-}
-
-@keyframes brand-loader-s1 {
-  0% { stroke-dashoffset: 1; }
-  1.40% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(2) {
-  animation-name: brand-loader-s2;
-}
-
-@keyframes brand-loader-s2 {
-  0%, 0.63% { stroke-dashoffset: 1; }
-  2.03% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(3) {
-  animation-name: brand-loader-s3;
-}
-
-@keyframes brand-loader-s3 {
-  0%, 1.79% { stroke-dashoffset: 1; }
-  6.61% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(4) {
-  animation-name: brand-loader-s4;
-}
-
-@keyframes brand-loader-s4 {
-  0%, 6.61% { stroke-dashoffset: 1; }
-  9.23% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(5) {
-  animation-name: brand-loader-s5;
-}
-
-@keyframes brand-loader-s5 {
-  0%, 9.23% { stroke-dashoffset: 1; }
-  11.40% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(6) {
-  animation-name: brand-loader-s6;
-}
-
-@keyframes brand-loader-s6 {
-  0%, 11.40% { stroke-dashoffset: 1; }
-  16.77% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(7) {
-  animation-name: brand-loader-s7;
-}
-
-@keyframes brand-loader-s7 {
-  0%, 16.77% { stroke-dashoffset: 1; }
-  18.49% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(8) {
-  animation-name: brand-loader-s8;
-}
-
-@keyframes brand-loader-s8 {
-  0%, 18.49% { stroke-dashoffset: 1; }
-  20.93% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(9) {
-  animation-name: brand-loader-s9;
-}
-
-@keyframes brand-loader-s9 {
-  0%, 20.93% { stroke-dashoffset: 1; }
-  27.86% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(10) {
-  animation-name: brand-loader-s10;
-}
-
-@keyframes brand-loader-s10 {
-  0%, 27.86% { stroke-dashoffset: 1; }
-  39.12% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(11) {
-  animation-name: brand-loader-s11;
-}
-
-@keyframes brand-loader-s11 {
-  0%, 39.12% { stroke-dashoffset: 1; }
-  47.14% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(12) {
-  animation-name: brand-loader-s12;
-}
-
-@keyframes brand-loader-s12 {
-  0%, 47.14% { stroke-dashoffset: 1; }
-  51.43% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(13) {
-  animation-name: brand-loader-s13;
-}
-
-@keyframes brand-loader-s13 {
-  0%, 51.43% { stroke-dashoffset: 1; }
-  55.41% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(14) {
-  animation-name: brand-loader-s14;
-}
-
-@keyframes brand-loader-s14 {
-  0%, 55.41% { stroke-dashoffset: 1; }
-  56.81% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(15) {
-  animation-name: brand-loader-s15;
-}
-
-@keyframes brand-loader-s15 {
-  0%, 56.81% { stroke-dashoffset: 1; }
-  58.38% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(16) {
-  animation-name: brand-loader-s16;
-}
-
-@keyframes brand-loader-s16 {
-  0%, 58.38% { stroke-dashoffset: 1; }
-  59.78% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(17) {
-  animation-name: brand-loader-s17;
-}
-
-@keyframes brand-loader-s17 {
-  0%, 59.73% { stroke-dashoffset: 1; }
-  61.27% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(18) {
-  animation-name: brand-loader-s18;
-}
-
-@keyframes brand-loader-s18 {
-  0%, 61.27% { stroke-dashoffset: 1; }
-  62.67% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(19) {
-  animation-name: brand-loader-s19;
-}
-
-@keyframes brand-loader-s19 {
-  0%, 61.97% { stroke-dashoffset: 1; }
-  63.37% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(20) {
-  animation-name: brand-loader-s20;
-}
-
-@keyframes brand-loader-s20 {
-  0%, 62.66% { stroke-dashoffset: 1; }
-  64.95% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
-.brand-loader-stroke:nth-child(21) {
-  animation-name: brand-loader-s21;
-}
-
-@keyframes brand-loader-s21 {
-  0%, 64.95% { stroke-dashoffset: 1; }
-  66.35% { stroke-dashoffset: 0; }
-  88% { stroke-dashoffset: 0; }
-  93%, 100% { stroke-dashoffset: 1; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .login-orb,
   .login-enter {
@@ -579,5 +394,14 @@ body {
 
   .brand-loader-stroke {
     stroke-dashoffset: 0;
+  }
+
+  .brand-hover:hover .brand-hover-stroke,
+  .brand-hover:focus-visible .brand-hover-stroke,
+  .brand-hover:hover .brand-hover-finish,
+  .brand-hover:focus-visible .brand-hover-finish {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }

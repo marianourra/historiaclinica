@@ -1,5 +1,14 @@
 import { useId } from "react";
-import { LOGO_MARK_PATHS } from "./logoMarkPaths";
+import { logoDrawStrokes } from "./logoMarkPaths";
+
+const LOADER_CYCLE = 3.4;
+const LOADER_STROKES = logoDrawStrokes(LOADER_CYCLE * 0.66);
+const LOADER_CSS = LOADER_STROKES.map((stroke, index) => {
+  const start = (stroke.delay / LOADER_CYCLE) * 100;
+  const end = ((stroke.delay + stroke.duration) / LOADER_CYCLE) * 100;
+  const from = start < 0.05 ? "0%" : `0%, ${start.toFixed(2)}%`;
+  return `.brand-loader-stroke:nth-child(${index + 1}){animation-name:brand-loader-s${index}}@keyframes brand-loader-s${index}{${from}{stroke-dashoffset:1}${end.toFixed(2)}%,88%{stroke-dashoffset:0}93%,100%{stroke-dashoffset:1}}`;
+}).join("");
 
 export function BrandLoader({
   label,
@@ -21,6 +30,7 @@ export function BrandLoader({
       aria-live="polite"
       aria-label={label ? undefined : "Cargando"}
     >
+      <style>{LOADER_CSS}</style>
       <svg
         viewBox="0 0 189 149"
         className={`brand-loader-art block h-auto ${compact ? "w-12" : "w-16"}`}
@@ -35,7 +45,7 @@ export function BrandLoader({
             width="189"
             height="149"
           >
-            {LOGO_MARK_PATHS.map((stroke) => (
+            {LOADER_STROKES.map((stroke) => (
               <path
                 key={stroke.d}
                 d={stroke.d}
