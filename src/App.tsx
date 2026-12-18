@@ -21,12 +21,14 @@ import { PatientPortalConsultation } from "./pages/PatientPortalConsultation";
 import { PatientPortalAppointments } from "./pages/PatientPortalAppointments";
 import { PatientPortalBook } from "./pages/PatientPortalBook";
 import { Register } from "./pages/Register";
+import { ResetPassword } from "./pages/ResetPassword";
 
 export default function App() {
   return (
     <Routes>
       <Route path="/ingresar" element={<Login />} />
       <Route path="/registro" element={<Register />} />
+      <Route path="/restablecer" element={<ResetPassword />} />
       <Route
         path="/"
         element={

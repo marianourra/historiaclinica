@@ -25,6 +25,77 @@ function topNavClass({ isActive }: { isActive: boolean }) {
   }`;
 }
 
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className={`shrink-0 transition ${open ? "rotate-180" : ""}`}
+      aria-hidden
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+function ParametrizationMenu({ variant }: { variant: "side" | "drawer" }) {
+  const location = useLocation();
+  const sectionActive =
+    location.pathname.startsWith("/admin/parametrizacion") ||
+    location.pathname.startsWith("/agenda/horarios");
+  const [open, setOpen] = useState(sectionActive);
+
+  useEffect(() => {
+    if (sectionActive) setOpen(true);
+  }, [sectionActive]);
+
+  const parentActive = sectionActive && !open;
+  const parentClass =
+    variant === "side"
+      ? `flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${
+          parentActive
+            ? "bg-sage text-teal-dark"
+            : sectionActive
+              ? "text-teal-dark hover:bg-white/70"
+              : "text-muted hover:bg-white/70 hover:text-ink"
+        }`
+      : `flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-base font-medium transition ${
+          parentActive
+            ? "bg-sage text-teal-dark"
+            : sectionActive
+              ? "text-teal-dark hover:bg-white/70"
+              : "text-ink hover:bg-white/70"
+        }`;
+
+  return (
+    <div>
+      <button
+        type="button"
+        className={parentClass}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        Parametrización
+        <Chevron open={open} />
+      </button>
+      {open && (
+        <div className="mt-1 ml-3 flex flex-col gap-1 border-l border-line pl-2">
+          <NavLink to="/admin/parametrizacion" className={variant === "side" ? navClass : drawerClass}>
+            Usuarios
+          </NavLink>
+          <NavLink to="/agenda/horarios" className={variant === "side" ? navClass : drawerClass}>
+            Configurar horarios
+          </NavLink>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MenuButton({ open, onClick }: { open: boolean; onClick: () => void }) {
   return (
     <button
@@ -106,6 +177,7 @@ export function Layout() {
   const isPatient = profile.role === "paciente";
   const isDoctor = !isPatient;
   const useSidebar = isAdmin || isPatient;
+  const fitPortal = isPatient && location.pathname === "/portal";
   const roleLabel = isPatient
     ? "Paciente"
     : profile.specialty || (isAdmin ? "Administrador" : "Médico");
@@ -129,27 +201,25 @@ export function Layout() {
       <NavLink to="/" end className={drawerClass}>
         Pacientes
       </NavLink>
-      <NavLink to="/pacientes/nuevo" className={drawerClass}>
-        Nuevo paciente
-      </NavLink>
       <NavLink to="/agenda" end className={drawerClass}>
         Turnos
       </NavLink>
-      <NavLink to="/agenda/horarios" className={drawerClass}>
-        Configurar horarios
-      </NavLink>
-      {isAdmin && (
-        <NavLink to="/admin/parametrizacion" className={drawerClass}>
-          Parametrización
+      {isAdmin ? (
+        <ParametrizationMenu variant="drawer" />
+      ) : (
+        <NavLink to="/agenda/horarios" className={drawerClass}>
+          Configurar horarios
         </NavLink>
       )}
     </>
   );
 
   return (
-    <div className={`min-h-screen ${useSidebar ? "lg:grid lg:grid-cols-[240px_1fr]" : ""}`}>
+    <div
+      className={`${fitPortal ? "h-dvh overflow-hidden" : "min-h-screen"} ${useSidebar ? "lg:grid lg:grid-cols-[240px_1fr]" : ""}`}
+    >
       {useSidebar && (
-        <aside className="hidden border-line/80 bg-card/90 lg:sticky lg:top-0 lg:block lg:h-screen lg:border-r">
+        <aside className="hidden border-line/80 bg-card/90 lg:sticky lg:top-0 lg:block lg:h-dvh lg:border-r">
           <div className="flex h-full flex-col px-4 py-5">
             <NavLink
               to={isPatient ? "/portal" : "/"}
@@ -178,20 +248,10 @@ export function Layout() {
                   <NavLink to="/" end className={navClass}>
                     Pacientes
                   </NavLink>
-                  <NavLink to="/pacientes/nuevo" className={navClass}>
-                    Nuevo paciente
-                  </NavLink>
                   <NavLink to="/agenda" end className={navClass}>
                     Turnos
                   </NavLink>
-                  <NavLink to="/agenda/horarios" className={navClass}>
-                    Configurar horarios
-                  </NavLink>
-                  {isAdmin && (
-                    <NavLink to="/admin/parametrizacion" className={navClass}>
-                      Parametrización
-                    </NavLink>
-                  )}
+                  {isAdmin && <ParametrizationMenu variant="side" />}
                 </>
               )}
             </nav>
@@ -206,7 +266,7 @@ export function Layout() {
         </aside>
       )}
 
-      <div className="min-w-0">
+      <div className={`min-w-0 ${fitPortal ? "flex h-full min-h-0 flex-col overflow-hidden" : ""}`}>
         {menuOpen && (
           <button
             type="button"
@@ -224,9 +284,6 @@ export function Layout() {
               <nav className="hidden items-center gap-2 lg:flex">
                 <NavLink to="/" end className={topNavClass}>
                   Pacientes
-                </NavLink>
-                <NavLink to="/pacientes/nuevo" className={topNavClass}>
-                  Nuevo paciente
                 </NavLink>
                 <NavLink to="/agenda" end className={topNavClass}>
                   Turnos
@@ -267,7 +324,7 @@ export function Layout() {
         )}
 
         {useSidebar && (
-          <header className="sticky top-0 z-40 border-b border-line/80 bg-card/85 backdrop-blur-md lg:hidden">
+          <header className="sticky top-0 z-40 shrink-0 border-b border-line/80 bg-card/85 backdrop-blur-md lg:hidden">
             <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-2 px-3 py-2">
               <MenuButton open={menuOpen} onClick={() => setMenuOpen((open) => !open)} />
               <NavLink
@@ -291,7 +348,13 @@ export function Layout() {
           </header>
         )}
 
-        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-8">
+        <main
+          className={`mx-auto w-full max-w-6xl px-4 sm:px-5 ${
+            fitPortal
+              ? "flex min-h-0 flex-1 flex-col overflow-hidden py-4 sm:py-5"
+              : "py-6 sm:py-8"
+          }`}
+        >
           <Outlet />
         </main>
       </div>

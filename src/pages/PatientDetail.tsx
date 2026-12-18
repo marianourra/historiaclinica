@@ -15,7 +15,7 @@ import {
   fullName,
   sexLabel,
 } from "../lib/format";
-import { patientPhotoUrl } from "../lib/patientPhoto";
+import { usePatientPhoto } from "../lib/patientPhoto";
 import { printClinicalHistory } from "../lib/printHistory";
 
 export function PatientDetail() {
@@ -29,6 +29,7 @@ export function PatientDetail() {
   const [selectedConsultationIds, setSelectedConsultationIds] = useState<string[]>([]);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const photoUrl = usePatientPhoto(patient?.photo_path);
 
   useEffect(() => {
     if (!patientId) return;
@@ -120,7 +121,6 @@ export function PatientDetail() {
   if (!patient) return <p>No encontramos este paciente.</p>;
 
   const age = formatAge(patient.birth_date);
-  const photoUrl = patientPhotoUrl(patient.photo_path);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
@@ -201,7 +201,7 @@ export function PatientDetail() {
         </div>
       </section>
 
-      <aside className="card p-6">
+      <aside className="card self-start p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl">Evolución</h2>
           {printSelecting ? (
@@ -229,12 +229,13 @@ export function PatientDetail() {
             </button>
           )}
         </div>
-        <p className="mt-1 mb-5 text-sm text-muted">
+        <p className="mt-1 text-sm text-muted">
           {printSelecting
             ? `${selectedConsultationIds.length} de ${consultations.length} consultas seleccionadas`
             : `${consultations.length} consultas registradas`}
         </p>
-        {printError && <p className="mb-4 text-sm text-danger">{printError}</p>}
+        {printError && <p className="mt-3 text-sm text-danger">{printError}</p>}
+        <div className="mt-5 max-h-[calc(100dvh-14rem)] overflow-y-auto overscroll-y-contain pr-1">
         <div className="grid gap-3">
           {consultations.length === 0 && (
             <p className="text-sm text-muted">Todavía no hay consultas en esta historia.</p>
@@ -293,6 +294,7 @@ export function PatientDetail() {
               </div>
             );
           })}
+        </div>
         </div>
       </aside>
 

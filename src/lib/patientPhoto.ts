@@ -1,13 +1,30 @@
+import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 
 const BUCKET = "patient-photos";
 
-export function patientPhotoUrl(path: string | null | undefined) {
-  if (!path) return null;
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-  if (!data.publicUrl) return null;
-  // Unique object paths already change the URL; keep a soft bust for safety.
-  return `${data.publicUrl}?v=${encodeURIComponent(path)}`;
+export function usePatientPhoto(path: string | null | undefined) {
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!path) {
+      setUrl(null);
+      return;
+    }
+    supabase.storage
+      .from(BUCKET)
+      .createSignedUrl(path, 60 * 60)
+      .then(({ data, error }) => {
+        if (!active) return;
+        setUrl(error || !data?.signedUrl ? null : data.signedUrl);
+      });
+    return () => {
+      active = false;
+    };
+  }, [path]);
+
+  return url;
 }
 
 async function clearPatientPhotos(patientId: string, keepPath?: string | null) {

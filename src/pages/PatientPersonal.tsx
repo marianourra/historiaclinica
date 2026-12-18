@@ -5,7 +5,7 @@ import { BrandLoader } from "../components/BrandLoader";
 import { formatDate, fullName, sexLabel } from "../lib/format";
 import {
   clearAllPatientPhotos,
-  patientPhotoUrl,
+  usePatientPhoto,
   uploadPatientPhoto,
 } from "../lib/patientPhoto";
 import { supabase } from "../lib/supabase";
@@ -64,6 +64,7 @@ export function PatientPersonal() {
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
+  const storedPhoto = usePatientPhoto(removePhoto ? null : patient?.photo_path);
 
   useEffect(() => {
     if (!patientId) return;
@@ -194,9 +195,7 @@ export function PatientPersonal() {
   if (loading) return <BrandLoader label="Cargando datos personales..." />;
   if (!patient || !form) return <p>{error || "No encontramos este paciente."}</p>;
 
-  const currentPhoto =
-    photoPreview ||
-    (!removePhoto ? patientPhotoUrl(patient.photo_path) : null);
+  const currentPhoto = photoPreview || storedPhoto;
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-3xl">

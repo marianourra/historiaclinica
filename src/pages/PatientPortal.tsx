@@ -9,7 +9,7 @@ import {
   fullName,
   sexLabel,
 } from "../lib/format";
-import { patientPhotoUrl, uploadPatientPhoto } from "../lib/patientPhoto";
+import { usePatientPhoto, uploadPatientPhoto } from "../lib/patientPhoto";
 import { supabase } from "../lib/supabase";
 import type { Consultation, Patient } from "../lib/types";
 
@@ -22,6 +22,7 @@ export function PatientPortal() {
   const [error, setError] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [photoPending, setPhotoPending] = useState(false);
+  const photoUrl = usePatientPhoto(patient?.photo_path);
 
   useEffect(() => {
     let active = true;
@@ -36,9 +37,10 @@ export function PatientPortal() {
       const [patientRes, consultRes] = await Promise.all([
         supabase.from("patients").select("*").eq("id", profile.patient_id).maybeSingle(),
         supabase
-          .from("consultations")
-          .select("*, doctor:profiles(full_name, specialty)")
-          .eq("patient_id", profile.patient_id)
+          .from("consultations_patient")
+          .select(
+            "id, consultation_date, consultation_type, reason, doctor_full_name, doctor_specialty",
+          )
           .order("consultation_date", { ascending: false }),
       ]);
       if (!active) return;
@@ -51,7 +53,17 @@ export function PatientPortal() {
         return;
       }
       setPatient(patientRes.data as Patient | null);
-      setConsultations((consultRes.data as Consultation[]) ?? []);
+      setConsultations(
+        ((consultRes.data ?? []) as Array<Consultation & {
+          doctor_full_name?: string | null;
+          doctor_specialty?: string | null;
+        }>).map((row) => ({
+          ...row,
+          doctor: row.doctor_full_name
+            ? { full_name: row.doctor_full_name, specialty: row.doctor_specialty ?? null }
+            : null,
+        })),
+      );
     }
     load().finally(() => {
       if (active) setLoading(false);
@@ -77,7 +89,6 @@ export function PatientPortal() {
   }
 
   const age = formatAge(patient.birth_date);
-  const photoUrl = patientPhotoUrl(patient.photo_path);
 
   async function onPhotoPick(file: File | null) {
     if (!file || !patient) return;
@@ -107,8 +118,8 @@ export function PatientPortal() {
   }
 
   return (
-    <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-3">
         <div className="flex min-w-0 items-start gap-4">
           <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-line bg-sage/40 sm:h-20 sm:w-20">
             {photoUrl ? (
@@ -151,13 +162,13 @@ export function PatientPortal() {
         </Link>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="card p-6">
-          <h2 className="font-display text-2xl">Antecedentes</h2>
-          <p className="mt-1 text-sm text-muted">
+      <div className="grid min-h-0 flex-1 grid-rows-2 gap-4 lg:grid-cols-2 lg:grid-rows-1">
+        <section className="card flex min-h-0 flex-col overflow-hidden p-5 sm:p-6">
+          <h2 className="font-display shrink-0 text-2xl">Antecedentes</h2>
+          <p className="mt-1 shrink-0 text-sm text-muted">
             Información básica de tu historia clínica.
           </p>
-          <dl className="mt-5 space-y-4 text-sm">
+          <dl className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain text-sm">
             <div>
               <dt className="field-label">Alergias</dt>
               <dd>{patient.allergies || "Sin datos"}</dd>
@@ -185,15 +196,16 @@ export function PatientPortal() {
           </dl>
         </section>
 
-        <section className="card p-6">
-          <h2 className="font-display text-2xl">Historial de consultas</h2>
-          <p className="mt-1 mb-5 text-sm text-muted">
+        <section className="card flex min-h-0 flex-col overflow-hidden p-5 sm:p-6">
+          <h2 className="font-display shrink-0 text-2xl">Historial de consultas</h2>
+          <p className="mt-1 shrink-0 text-sm text-muted">
             {consultations.length} consultas registradas
           </p>
           {consultations.length === 0 ? (
-            <p className="text-sm text-muted">Todavía no hay consultas en esta historia.</p>
+            <p className="mt-4 text-sm text-muted">Todavía no hay consultas en esta historia.</p>
           ) : (
-            <div className="grid gap-3">
+            <div className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">
+            <div className="grid gap-3 pb-1">
               {consultations.map((consultation) => (
                 <div key={consultation.id} className="rounded-2xl border border-line bg-white p-4">
                   <Link
@@ -213,6 +225,7 @@ export function PatientPortal() {
                   </Link>
                 </div>
               ))}
+            </div>
             </div>
           )}
         </section>

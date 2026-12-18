@@ -14,6 +14,15 @@ export function authErrorMessage(error: unknown) {
   if (lower.includes("email not confirmed")) {
     return "El correo todavía no está confirmado. Revisá la bandeja de entrada.";
   }
+  if (lower.includes("rate limit") || lower.includes("only request this after") || lower.includes("too many")) {
+    return "Esperá un momento antes de pedir otro correo.";
+  }
+  if (lower.includes("password") && (lower.includes("at least") || lower.includes("weak") || lower.includes("short"))) {
+    return "La contraseña tiene que tener al menos 6 caracteres.";
+  }
+  if (lower.includes("different from the old")) {
+    return "Elegí una contraseña distinta de la anterior.";
+  }
   if (message) return message;
   return "No se pudo completar la operación.";
 }

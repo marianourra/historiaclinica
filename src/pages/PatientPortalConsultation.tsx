@@ -25,18 +25,39 @@ export function PatientPortalConsultation() {
   useEffect(() => {
     if (!consultationId || !profile?.patient_id) return;
     let active = true;
-    supabase
-      .from("consultations")
-      .select("*, doctor:profiles(full_name, specialty), patient:patients(*)")
-      .eq("id", consultationId)
-      .eq("patient_id", profile.patient_id)
-      .maybeSingle()
-      .then(({ data, error: loadError }) => {
-        if (!active) return;
-        if (loadError) setError(loadError.message);
-        else setConsultation((data as ConsultationView | null) ?? null);
+    Promise.all([
+      supabase
+        .from("consultations_patient")
+        .select(
+          "id, patient_id, consultation_date, consultation_type, reason, vital_signs, treatment, doctor_full_name, doctor_specialty",
+        )
+        .eq("id", consultationId)
+        .maybeSingle(),
+      supabase.from("patients").select("*").eq("id", profile.patient_id).maybeSingle(),
+    ]).then(([consultRes, patientRes]) => {
+      if (!active) return;
+      if (consultRes.error || patientRes.error) {
+        setError(consultRes.error?.message || patientRes.error?.message || "No se pudo cargar");
         setLoading(false);
-      });
+        return;
+      }
+      const row = consultRes.data as (Consultation & {
+        doctor_full_name?: string | null;
+        doctor_specialty?: string | null;
+      }) | null;
+      setConsultation(
+        row
+          ? {
+              ...row,
+              doctor: row.doctor_full_name
+                ? { full_name: row.doctor_full_name, specialty: row.doctor_specialty ?? null }
+                : null,
+              patient: (patientRes.data as Patient | null) ?? null,
+            }
+          : null,
+      );
+      setLoading(false);
+    });
     return () => {
       active = false;
     };

@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Session, User } from "@supabase/supabase-js";
+import { FunctionsHttpError, type Session, type User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import type { Profile } from "../lib/types";
 
@@ -20,6 +20,10 @@ type AuthContextValue = {
   /** True only while the first profile fetch for the current user is in flight. */
   profileLoading: boolean;
   signIn: (identifier: string, password: string) => Promise<void>;
+  /** True while the user arrived from a password-recovery link and still has to choose a new password. */
+  passwordRecovery: boolean;
+  requestPasswordReset: (identifier: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
   signUp: (payload: {
     email: string;
     password: string;
@@ -32,8 +36,16 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function recoveryLinkInUrl() {
+  if (typeof window === "undefined") return false;
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const query = new URLSearchParams(window.location.search);
+  return hash.get("type") === "recovery" || query.get("type") === "recovery";
+}
+
 async function resolveEmail(identifier: string) {
   const trimmed = identifier.trim();
+  if (!trimmed) throw new Error("Escribí tu usuario o correo.");
   if (trimmed.includes("@")) return trimmed;
   const { data, error } = await supabase.rpc("email_for_login", {
     p_identifier: trimmed,
@@ -58,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(() => recoveryLinkInUrl());
   const profileUserIdRef = useRef<string | null>(null);
   const profileLoadRef = useRef(0);
 
@@ -101,6 +114,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: subscription } = supabase.auth.onAuthStateChange(
       (event, nextSession) => {
+        if (event === "PASSWORD_RECOVERY") setPasswordRecovery(true);
+        if (event === "SIGNED_OUT") setPasswordRecovery(false);
         setSession(nextSession);
         // Never await Supabase calls directly inside this callback (auth deadlock).
         queueMicrotask(() => {
@@ -133,6 +148,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       loading,
       profileLoading,
+      passwordRecovery,
+      requestPasswordReset: async (identifier) => {
+        const { data, error } = await supabase.functions.invoke("send-password-reset", {
+          body: {
+            identifier: identifier.trim(),
+            redirectTo: `${window.location.origin}/restablecer`,
+          },
+        });
+        if (error) {
+          if (error instanceof FunctionsHttpError) {
+            const body = await error.context.json().catch(() => null);
+            if (body?.error) throw new Error(body.error);
+          }
+          throw new Error("No se pudo enviar el correo.");
+        }
+        if (data?.error) throw new Error(data.error);
+      },
+      updatePassword: async (password) => {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        setPasswordRecovery(false);
+      },
       signIn: async (identifier, password) => {
         const email = await resolveEmail(identifier);
         const { error } = await supabase.auth.signInWithPassword({
@@ -160,7 +197,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
       },
     }),
-    [loading, profile, profileLoading, session],
+    [loading, passwordRecovery, profile, profileLoading, session],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

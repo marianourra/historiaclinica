@@ -16,6 +16,9 @@ dist-ssr
 .env.local
 .env.*.local
 
+backups/
+*.dump
+
 # Editor
 .vscode/*
 !.vscode/extensions.json
