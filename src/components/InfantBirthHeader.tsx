@@ -12,13 +12,21 @@ export function InfantBirthHeader({
   data,
   editable,
   onChange,
+  embedded = false,
 }: {
   data: InfantBirthData;
   editable?: boolean;
   onChange?: (next: InfantBirthData) => void;
+  embedded?: boolean;
 }) {
   return (
-    <div className="card mb-5 grid gap-3 p-5 sm:grid-cols-2">
+    <div
+      className={
+        embedded
+          ? "grid gap-3 rounded-xl border border-line bg-paper/60 p-4 sm:grid-cols-2"
+          : "card mb-5 grid gap-3 p-5 sm:grid-cols-2"
+      }
+    >
       <p className="field-label sm:col-span-2">Datos de nacimiento</p>
       {FIELDS.map((field) => (
         <HeaderField

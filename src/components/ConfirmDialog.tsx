@@ -51,10 +51,10 @@ export function ConfirmDialog({
           {title}
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">{message}</p>
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
-            className="btn-ghost"
+            className="btn-ghost w-full sm:w-auto"
             disabled={pending}
             onClick={onCancel}
           >
@@ -64,8 +64,8 @@ export function ConfirmDialog({
             type="button"
             className={
               danger
-                ? "inline-flex items-center justify-center rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                : "btn-primary"
+                ? "inline-flex w-full items-center justify-center rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                : "btn-primary w-full sm:w-auto"
             }
             disabled={pending}
             onClick={onConfirm}

@@ -282,76 +282,120 @@ export function ConsultationForm() {
         {consultationTypeLabel(consultationType)}
       </p>
 
-      {consultationType === "lactante" && (
-        <InfantBirthHeader data={infantBirth} editable onChange={setInfantBirth} />
-      )}
-
-      <div className="card grid gap-4 p-6">
-        <label>
-          <span className="field-label">Fecha y hora</span>
-          <input
-            className="field"
-            type="datetime-local"
-            value={consultationDate}
-            onChange={(e) => setConsultationDate(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          <span className="field-label">Motivo de consulta</span>
-          <input className="field" value={reason} onChange={(e) => setReason(e.target.value)} />
-        </label>
-        <label>
-          <span className="field-label">{illnessLabel(consultationType)}</span>
-          <textarea className="field min-h-28" value={currentIllness} onChange={(e) => setCurrentIllness(e.target.value)} />
-        </label>
-        <div>
-          <p className="field-label">Signos vitales</p>
-          <div className="grid gap-3 sm:grid-cols-4">
-            {vitalFields.map((field) => {
-              const value = field.computed
-                ? bodyMassIndex(vitals.weight, vitals.height)
-                : vitals[field.key];
-              return (
-                <Vital
-                  key={field.key}
-                  label={field.suffix ? `${field.label} ${field.suffix}` : field.label}
-                  value={value}
-                  percentile={vitalAssessment(field.key, value, percentiles)}
-                  readOnly={field.computed}
-                  onChange={
-                    field.computed
-                      ? undefined
-                      : (next) => setVitals({ ...vitals, [field.key]: next })
-                  }
-                />
-              );
-            })}
+      <section className="rounded-2xl border-2 border-teal/40 bg-sage/55 p-6">
+        <SectionHeading
+          title="Visible para el paciente"
+          description="Estos datos aparecen en el portal, en la consulta del paciente."
+          tone="shared"
+        />
+        <div className="grid gap-4">
+          <label>
+            <span className="field-label">Fecha y hora</span>
+            <input
+              className="field"
+              type="datetime-local"
+              value={consultationDate}
+              onChange={(e) => setConsultationDate(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            <span className="field-label">Motivo de consulta</span>
+            <input className="field" value={reason} onChange={(e) => setReason(e.target.value)} />
+          </label>
+          <div>
+            <p className="field-label">Signos vitales</p>
+            <div className="grid gap-3 sm:grid-cols-4">
+              {vitalFields.map((field) => {
+                const value = field.computed
+                  ? bodyMassIndex(vitals.weight, vitals.height)
+                  : vitals[field.key];
+                return (
+                  <Vital
+                    key={field.key}
+                    label={field.suffix ? `${field.label} ${field.suffix}` : field.label}
+                    value={value}
+                    percentile={vitalAssessment(field.key, value, percentiles)}
+                    readOnly={field.computed}
+                    onChange={
+                      field.computed
+                        ? undefined
+                        : (next) => setVitals({ ...vitals, [field.key]: next })
+                    }
+                  />
+                );
+              })}
+            </div>
           </div>
+          <label>
+            <span className="field-label">Indicaciones</span>
+            <textarea className="field min-h-24" value={treatment} onChange={(e) => setTreatment(e.target.value)} />
+          </label>
         </div>
-        <label>
-          <span className="field-label">Examen físico</span>
-          <textarea className="field min-h-28" value={physicalExam} onChange={(e) => setPhysicalExam(e.target.value)} />
-        </label>
-        <label>
-          <span className="field-label">Diagnóstico</span>
-          <textarea className="field min-h-24" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} />
-        </label>
-        <label>
-          <span className="field-label">Indicaciones</span>
-          <textarea className="field min-h-24" value={treatment} onChange={(e) => setTreatment(e.target.value)} />
-        </label>
-        <label>
-          <span className="field-label">Observaciones</span>
-          <textarea className="field min-h-24" value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </label>
-      </div>
+      </section>
+
+      <section className="card mt-5 p-6">
+        <SectionHeading
+          title="Solo para el médico"
+          description="El paciente no ve esta información."
+          tone="private"
+        />
+        <div className="grid gap-4">
+          {consultationType === "lactante" && (
+            <InfantBirthHeader embedded data={infantBirth} editable onChange={setInfantBirth} />
+          )}
+          <label>
+            <span className="field-label">{illnessLabel(consultationType)}</span>
+            <textarea className="field min-h-28" value={currentIllness} onChange={(e) => setCurrentIllness(e.target.value)} />
+          </label>
+          <label>
+            <span className="field-label">Examen físico</span>
+            <textarea className="field min-h-28" value={physicalExam} onChange={(e) => setPhysicalExam(e.target.value)} />
+          </label>
+          <label>
+            <span className="field-label">Diagnóstico</span>
+            <textarea className="field min-h-24" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} />
+          </label>
+          <label>
+            <span className="field-label">Observaciones</span>
+            <textarea className="field min-h-24" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </label>
+        </div>
+      </section>
 
       {error && <p className="mt-4 text-sm text-danger">{error}</p>}
       <button className="btn-primary mt-5" disabled={pending}>
         {pending ? "Guardando..." : editing ? "Guardar cambios" : "Guardar consulta"}
       </button>
     </form>
+  );
+}
+
+function SectionHeading({
+  title,
+  description,
+  tone,
+}: {
+  title: string;
+  description: string;
+  tone: "shared" | "private";
+}) {
+  if (tone === "shared") {
+    return (
+      <div className="mb-5 border-b border-teal/25 pb-4">
+        <p className="w-fit rounded-full bg-teal px-3.5 py-1.5 text-sm font-semibold text-white">
+          {title}
+        </p>
+        <p className="mt-3 text-base font-medium leading-6 text-teal-dark">{description}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mb-5 border-b border-line pb-4">
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink">{title}</p>
+      <p className="mt-1 text-sm text-muted">{description}</p>
+    </div>
   );
 }
 

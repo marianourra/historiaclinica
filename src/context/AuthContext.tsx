@@ -59,11 +59,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [profileLoading, setProfileLoading] = useState(false);
   const profileUserIdRef = useRef<string | null>(null);
+  const profileLoadRef = useRef(0);
 
   useEffect(() => {
     let active = true;
 
     async function loadProfile(userId: string, opts?: { quiet?: boolean }) {
+      const generation = ++profileLoadRef.current;
       const quiet = opts?.quiet || profileUserIdRef.current === userId;
       if (!quiet) setProfileLoading(true);
       try {
@@ -74,21 +76,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           )
           .eq("id", userId)
           .maybeSingle();
-        if (!active) return;
+        if (!active || generation !== profileLoadRef.current) return;
         profileUserIdRef.current = userId;
         setProfile(normalizeProfile(data as Profile | null));
       } finally {
-        if (active) setProfileLoading(false);
+        if (active && generation === profileLoadRef.current) setProfileLoading(false);
       }
     }
 
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
       setSession(data.session);
-      setLoading(false);
       if (data.session?.user.id) {
+        setProfileLoading(true);
+        setLoading(false);
         void loadProfile(data.session.user.id);
       } else {
+        setLoading(false);
         profileUserIdRef.current = null;
         setProfile(null);
         setProfileLoading(false);
@@ -102,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queueMicrotask(() => {
           if (!active) return;
           if (!nextSession?.user.id) {
+            profileLoadRef.current += 1;
             profileUserIdRef.current = null;
             setProfile(null);
             setProfileLoading(false);

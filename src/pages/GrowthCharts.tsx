@@ -130,13 +130,18 @@ export function GrowthCharts() {
           </p>
         </div>
         {sex && curves.length > 0 ? (
-          <GrowthChart
+          <>
+            <p className="mb-2 text-xs text-muted sm:hidden">
+              Deslizá el gráfico hacia los costados para verlo completo.
+            </p>
+            <GrowthChart
             unit={chart.unit}
             curves={curves}
             observations={observations}
             xMin={xMin}
             xMax={Math.max(xMax, xMin + 30)}
           />
+          </>
         ) : (
           <p className="text-sm text-muted">No hay curva de referencia para este indicador.</p>
         )}

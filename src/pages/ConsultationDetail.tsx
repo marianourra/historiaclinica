@@ -92,46 +92,71 @@ export function ConsultationDetail() {
         </p>
       )}
 
-      {type === "lactante" && (
-        <div className="mt-6">
-          <InfantBirthHeader
-            data={
-              hasInfantBirthData(consultation.infant_birth_data)
-                ? normalizeInfantBirthData(consultation.infant_birth_data)
-                : infantBirthFromPatient(patient)
-            }
-          />
+      <section className="mt-8 rounded-2xl border-2 border-teal/40 bg-sage/55 p-5 sm:p-6">
+        <div className="mb-4 border-b border-teal/25 pb-4">
+          <p className="w-fit rounded-full bg-teal px-3.5 py-1.5 text-sm font-semibold text-white">
+            Visible para el paciente
+          </p>
+          <p className="mt-3 text-base font-medium leading-6 text-teal-dark">
+            Esto es lo que el paciente ve en su portal.
+          </p>
         </div>
-      )}
-
-      <div className="mt-6 grid gap-4">
-        <Block title="Motivo" body={consultation.reason} />
-        <Block title={illnessLabel(type)} body={consultation.current_illness} />
-        <div className="card p-5">
-          <h2 className="field-label">Signos vitales</h2>
-          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {vitalFields.map((field) => {
-              const value = field.computed
-                ? vitals.imc || bodyMassIndex(vitals.weight, vitals.height)
-                : vitals[field.key];
-              return (
-                <Vital
-                  key={field.key}
-                  label={field.label}
-                  value={value}
-                  suffix={field.suffix}
-                  percentile={vitalAssessment(field.key, value, percentiles)}
-                />
-              );
-            })}
+        <div className="grid gap-4">
+          <Block title="Motivo" body={consultation.reason} />
+          <div className="card p-5">
+            <h2 className="field-label">Signos vitales</h2>
+            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {vitalFields.map((field) => {
+                const value = field.computed
+                  ? vitals.imc || bodyMassIndex(vitals.weight, vitals.height)
+                  : vitals[field.key];
+                return (
+                  <Vital
+                    key={field.key}
+                    label={field.label}
+                    value={value}
+                    suffix={field.suffix}
+                    percentile={vitalAssessment(field.key, value, percentiles)}
+                  />
+                );
+              })}
+            </div>
           </div>
+          <Block title="Indicaciones" body={consultation.treatment} />
         </div>
-        <Block title="Examen físico" body={consultation.physical_exam} />
-        <Block title="Diagnóstico" body={consultation.diagnosis} />
-        <Block title="Indicaciones" body={consultation.treatment} />
-        <Block title="Observaciones" body={consultation.notes} />
+      </section>
+
+      <div className="mt-8">
+        <SectionHeading
+          title="Solo para el médico"
+          description="El paciente no ve esta información."
+        />
+        <div className="grid gap-4">
+          {type === "lactante" && (
+            <InfantBirthHeader
+              data={
+                hasInfantBirthData(consultation.infant_birth_data)
+                  ? normalizeInfantBirthData(consultation.infant_birth_data)
+                  : infantBirthFromPatient(patient)
+              }
+            />
+          )}
+          <Block title={illnessLabel(type)} body={consultation.current_illness} />
+          <Block title="Diagnóstico" body={consultation.diagnosis} />
+          <Block title="Examen físico" body={consultation.physical_exam} />
+          <Block title="Observaciones" body={consultation.notes} />
+        </div>
       </div>
     </article>
+  );
+}
+
+function SectionHeading({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="mb-4">
+      <h2 className="font-display text-2xl">{title}</h2>
+      <p className="mt-1 text-sm text-muted">{description}</p>
+    </div>
   );
 }
 

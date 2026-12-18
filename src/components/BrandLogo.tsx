@@ -54,13 +54,13 @@ export function BrandLockup({
   subtitle?: string;
 }) {
   return (
-    <span className="flex min-w-0 items-center gap-2.5">
-      <MarkSketch className="h-auto w-10 shrink-0" />
+    <span className="flex min-w-0 max-w-full items-center gap-2">
+      <MarkSketch className="h-auto w-9 shrink-0 sm:w-10" />
       <span className="min-w-0">
         <img
           src="/brand/wordmark.png"
           alt="Antú Bastos, pediatra"
-          className="h-7 w-auto max-w-[9.5rem] object-contain object-left"
+          className="h-6 w-auto max-w-full object-contain object-left sm:h-7 sm:max-w-[9.5rem]"
         />
         {subtitle ? (
           <span className="mt-0.5 block text-[11px] leading-none text-muted">{subtitle}</span>

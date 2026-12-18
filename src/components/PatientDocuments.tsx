@@ -198,14 +198,14 @@ export function PatientDocuments({
   return (
     <div className="mt-3 grid gap-8">
       <section>
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-start">
           <div className="min-w-0">
             <h1 className="font-display text-4xl">Documentos</h1>
             <p className="mt-2 text-sm text-muted">{patientName}</p>
           </div>
           <button
             type="button"
-            className="btn-primary shrink-0"
+            className="btn-primary w-full sm:w-auto sm:shrink-0"
             aria-expanded={attachOpen}
             onClick={() => setAttachOpen(true)}
           >

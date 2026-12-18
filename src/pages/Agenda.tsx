@@ -189,12 +189,12 @@ function AppointmentActions({
   const restoreLabel = row.status === "cancelled" ? "Reactivar" : "Confirmar";
 
   return (
-    <div className="flex flex-wrap items-end justify-end gap-x-4 gap-y-2">
+    <div className="flex w-full flex-wrap items-end justify-start gap-x-4 gap-y-2 sm:w-auto sm:justify-end">
       <div>
         <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
           {scheduled ? "Resultado" : "Cambiar estado"}
         </p>
-        <div className="flex flex-wrap justify-end gap-1.5">
+        <div className="flex flex-wrap justify-start gap-1.5 sm:justify-end">
           {row.status !== "completed" && (
             <TurnoAction
               label="Atendido"
@@ -236,7 +236,7 @@ function AppointmentActions({
         <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
           Turno
         </p>
-        <div className="flex flex-wrap justify-end gap-1.5">
+        <div className="flex flex-wrap justify-start gap-1.5 sm:justify-end">
           {scheduled && (
             <TurnoAction
               label="Reprogramar"
@@ -641,20 +641,20 @@ export function Agenda() {
           <p className="mt-2 text-sm capitalize text-muted">{dayLabel}</p>
         </div>
         {!showForm && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <input
-              className="field w-auto"
+              className="field w-full sm:w-auto"
               type="date"
               value={day}
               onChange={(e) => setDay(e.target.value)}
               aria-label="Fecha de la agenda"
             />
-            <button type="button" className="btn-primary" onClick={openCreate}>
+            <button type="button" className="btn-primary w-full sm:w-auto" onClick={openCreate}>
               Asignar turno
             </button>
             <button
               type="button"
-              className="btn-ghost border-gold/60 bg-gold/20"
+              className="btn-ghost w-full border-gold/60 bg-gold/20 sm:w-auto"
               onClick={openOverbook}
             >
               Sobreturno

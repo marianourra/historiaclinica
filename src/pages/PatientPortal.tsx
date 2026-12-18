@@ -146,7 +146,7 @@ export function PatientPortal() {
             {photoError && <p className="mt-2 text-sm text-danger">{photoError}</p>}
           </div>
         </div>
-        <Link to="/portal/turnos/nuevo" className="btn-primary">
+        <Link to="/portal/turnos/nuevo" className="btn-primary w-full sm:w-auto">
           Pedir turno
         </Link>
       </div>
@@ -201,7 +201,7 @@ export function PatientPortal() {
                     className="block hover:text-teal-dark"
                   >
                     <p className="line-clamp-2 text-sm font-semibold">
-                      {consultation.diagnosis || "Consulta sin diagnóstico"}
+                      {consultation.reason || "Consulta"}
                     </p>
                     <p className="mt-1 text-sm text-muted">
                       {consultationTypeLabel(consultation.consultation_type)} ·{" "}

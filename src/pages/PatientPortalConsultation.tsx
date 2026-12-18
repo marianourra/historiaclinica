@@ -2,14 +2,10 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { BackLink } from "../components/BackLink";
 import { BrandLoader } from "../components/BrandLoader";
-import { InfantBirthHeader } from "../components/InfantBirthHeader";
 import { PercentileMark } from "../components/PercentileMark";
 import { useAuth } from "../context/AuthContext";
 import {
   consultationTypeLabel,
-  hasInfantBirthData,
-  infantBirthFromPatient,
-  normalizeInfantBirthData,
   vitalFieldsFor,
 } from "../lib/consultations";
 import { bodyMassIndex, formatDateTime } from "../lib/format";
@@ -63,27 +59,14 @@ export function PatientPortalConsultation() {
         {consultationTypeLabel(type)}
       </p>
       <h1 className="font-display mt-2 text-4xl">
-        {consultation.diagnosis || "Consulta sin diagnóstico"}
+        {consultation.reason || "Consulta"}
       </h1>
       <p className="mt-2 text-sm text-muted">
         {formatDateTime(consultation.consultation_date)}
         {consultation.doctor?.full_name ? ` · ${consultation.doctor.full_name}` : ""}
       </p>
 
-      {type === "lactante" && (
-        <div className="mt-6">
-          <InfantBirthHeader
-            data={
-              hasInfantBirthData(consultation.infant_birth_data)
-                ? normalizeInfantBirthData(consultation.infant_birth_data)
-                : infantBirthFromPatient(patient)
-            }
-          />
-        </div>
-      )}
-
       <div className="mt-6 grid gap-4">
-        <Block title="Motivo" body={consultation.reason} />
         {vitalFields.length > 0 && (
           <div className="card p-5">
             <h2 className="field-label">Signos vitales</h2>

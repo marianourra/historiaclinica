@@ -32,8 +32,8 @@ export function Register() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-lg items-center px-5 py-10">
-      <form onSubmit={onSubmit} className="card w-full p-8">
+    <div className="mx-auto flex min-h-screen max-w-lg items-center px-4 py-8 sm:px-5 sm:py-10">
+      <form onSubmit={onSubmit} className="card w-full p-6 sm:p-8">
         <BrandLogo className="mb-6 h-auto w-28" />
         <h1 className="font-display text-3xl">Alta de médico</h1>
         <p className="mt-1 mb-6 text-sm text-muted">

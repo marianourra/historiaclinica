@@ -159,7 +159,7 @@ export function PatientPortalAppointments() {
             Revisá tus turnos pendientes o pedí uno nuevo.
           </p>
         </div>
-        <Link to="/portal/turnos/nuevo" className="btn-primary">
+        <Link to="/portal/turnos/nuevo" className="btn-primary w-full sm:w-auto">
           Pedir turno
         </Link>
       </div>

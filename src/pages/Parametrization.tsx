@@ -213,7 +213,7 @@ export function Parametrization() {
         )}
       </div>
 
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 flex flex-wrap gap-2">
         <button
           type="button"
           className={tab === "medico" ? "btn-primary" : "btn-ghost"}

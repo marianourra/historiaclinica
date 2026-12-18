@@ -92,8 +92,8 @@ export function Login() {
       <div className="login-orb login-orb-b" aria-hidden />
       <div className="login-orb login-orb-c" aria-hidden />
 
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl items-center px-5 py-12">
-      <div className="mx-auto grid w-full items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl items-center px-4 py-8 sm:px-5 sm:py-12">
+      <div className="mx-auto grid w-full items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
         <section className="login-enter mx-auto w-full max-w-xl text-center">
           <LogoDraw className="mx-auto mb-7 w-36 sm:w-40" />
           <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">
@@ -107,7 +107,7 @@ export function Login() {
 
         <form
           onSubmit={onSubmit}
-          className="login-enter login-enter-late card mx-auto w-full max-w-md p-8 sm:p-9"
+          className="login-enter login-enter-late card mx-auto w-full max-w-md p-6 sm:p-9"
         >
           <h2 className="font-display text-2xl text-ink">Ingresar</h2>
           <p className="mt-1 mb-7 text-sm text-muted">
